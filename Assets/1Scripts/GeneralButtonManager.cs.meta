@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: f7912f22ccd9dc8468b531724186782b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - normalSprite: {instanceID: 0}
+  - pressedSprite: {instanceID: 0}
+  - buttonPressSound: {fileID: 8300000, guid: 50b83ddf2154fcf4fab1c0927b052373, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

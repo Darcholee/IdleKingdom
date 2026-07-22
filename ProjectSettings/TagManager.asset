@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 3
+  tags:
+  - Enemy
+  - Unit
+  - CoinAnimator
+  - DiamondAnimator
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - Enemy
+  - Unit
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  - name: BehindUnits
+    uniqueID: 3299914635
+    locked: 0
+  - name: Units
+    uniqueID: 847628457
+    locked: 0
+  - name: InfrontOfUnits
+    uniqueID: 2294188505
+    locked: 0
+  - name: Canvas
+    uniqueID: 3782997837
+    locked: 0
+  - name: InfrontOfCanvas
+    uniqueID: 2639467547
+    locked: 0
+  - name: UltimateTop
+    uniqueID: 2361611195
+    locked: 0
+  m_RenderingLayers:
+  - Default

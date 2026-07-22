@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!162 &1
+EditorUserSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 4
+  m_ConfigSettings:
+    GraphicsSettingsInspector_UserSettings:
+      value: 18134705175a055722080a3115371d4a0d55006876786860616b0471b8b07a68ffab74f9ee2a3a30300cea1a11320d0beb1a0c25f7060f494b4cdf1b18f3045e38cb5ad8
+      flags: 0
+    QuickInstaller_com.unity.purchasing_installRecorded:
+      value: 2550581500
+      flags: 0
+    QuickInstaller_com.unity.services.levelplay_installRecorded:
+      value: 2550581500
+      flags: 0
+    RecentlyUsedSceneGuid-0:
+      value: 5701035357055059595b5b2616770d444e1641737d2a2068282b4562e7e13568
+      flags: 0
+    RecentlyUsedSceneGuid-1:
+      value: 05540d5503065c020b5f0e7a467a5c44134f4a2c297b2362787d4e64e4e36260
+      flags: 0
+    RecentlyUsedSceneGuid-2:
+      value: 5b520d0503545b0d0c0c0a2715770748154f4d2c7d7d7e627a7d4a35b4e1646a
+      flags: 0
+    RecentlyUsedSceneGuid-3:
+      value: 055356545506595d0f0f5a2344765b44454e4e7f292922317e2c4b62e6e43761
+      flags: 0
+    RecentlyUsedSceneGuid-4:
+      value: 5506045e50010a0c0f56597347770b444f4e407f797b70317d7c1961b7e3303a
+      flags: 0
+    RecentlyUsedSceneGuid-5:
+      value: 050055075354085e095a5e7742770b444e4f497a2e787466747a1c31e0b96661
+      flags: 0
+    RecentlyUsedSceneGuid-6:
+      value: 0200025050005c595f5e087613275c44444f4c2c757f24682f2b1e66e0b2616a
+      flags: 0
+    RecentlyUsedSceneGuid-7:
+      value: 5b05005651060b0d0c0a0d21117a5d44104f417a7c7873637c79446bb5b23660
+      flags: 0
+    RecentlyUsedSceneGuid-8:
+      value: 52050205030d585f095e5c211475094415161c7b7f7a23612e2f1867e7e6636b
+      flags: 0
+    RecentlyUsedSceneGuid-9:
+      value: 0702550555060b5d5c565d704922084443164c787b792065757e4563b4b23760
+      flags: 0
+    UnityRemoteCompression:
+      value: 337f73
+      flags: 0
+    UnityRemoteDevice:
+      value: 2d5e5a03
+      flags: 0
+    UnityRemoteJoystickSource:
+      value: 2f5e570709
+      flags: 0
+    UnityRemoteResolution:
+      value: 2d5e460b0459
+      flags: 0
+    vcSharedLogLevel:
+      value: 0d5e400f0650
+      flags: 0
+  m_VCAutomaticAdd: 1
+  m_VCDebugCom: 0
+  m_VCDebugCmd: 0
+  m_VCDebugOut: 0
+  m_SemanticMergeMode: 2
+  m_DesiredImportWorkerCount: 3
+  m_StandbyImportWorkerCount: 2
+  m_IdleImportWorkerShutdownDelay: 60000
+  m_VCShowFailedCheckout: 1
+  m_VCOverwriteFailedCheckoutAssets: 1
+  m_VCProjectOverlayIcons: 1
+  m_VCHierarchyOverlayIcons: 1
+  m_VCOtherOverlayIcons: 1
+  m_VCAllowAsyncUpdate: 1
+  m_VCScanLocalPackagesOnConnect: 1
+  m_ArtifactGarbageCollection: 1
+  m_CompressAssetsOnImport: 1
