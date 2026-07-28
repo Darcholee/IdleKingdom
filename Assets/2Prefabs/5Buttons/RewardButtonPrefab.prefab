@@ -1606,7 +1606,7 @@ MonoBehaviour:
     normalSprite: {fileID: -6707501864156464540, guid: 68d61a76c0459b142963e1c478681e6f, type: 3}
     buttonImage: {fileID: 0}
   - button: {fileID: 5754755659993265611}
-    normalSprite: {fileID: 8215819863721104933, guid: 68d61a76c0459b142963e1c478681e6f, type: 3}
+    normalSprite: {fileID: -8820723335175557463, guid: 68d61a76c0459b142963e1c478681e6f, type: 3}
     buttonImage: {fileID: 0}
   priceInputField: {fileID: 9162613129452560890}
   titleInputField: {fileID: 5252021428044482374}
@@ -2693,7 +2693,7 @@ GameObject:
   - component: {fileID: 8597888464758072203}
   - component: {fileID: 5754755659993265611}
   m_Layer: 5
-  m_Name: PornButton
+  m_Name: ComputerButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2746,7 +2746,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8215819863721104933, guid: 68d61a76c0459b142963e1c478681e6f, type: 3}
+  m_Sprite: {fileID: -8820723335175557463, guid: 68d61a76c0459b142963e1c478681e6f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

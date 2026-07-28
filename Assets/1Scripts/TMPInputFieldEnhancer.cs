@@ -87,6 +87,13 @@ public class TMPInputFieldEnhancer : MonoBehaviour, IPointerClickHandler
     {
         if (inputField == null) return;
 
+        // skip if already correct — avoids rebuilding the caret mesh every frame while typing
+        if (inputField.customCaretColor &&
+            inputField.caretWidth == caretWidth &&
+            Mathf.Approximately(inputField.caretBlinkRate, caretBlinkRate) &&
+            inputField.caretColor.Equals(caretColor))
+            return;
+
         inputField.caretWidth = caretWidth;
         inputField.caretBlinkRate = caretBlinkRate;
         inputField.caretColor = caretColor;
@@ -110,7 +117,6 @@ private IEnumerator RestoreAndroidTextCoroutine()
 {
     float timeout = 3f;
     float elapsed = 0f;
-    bool textRestored = false;
 
     while (elapsed < timeout)
     {
@@ -119,21 +125,20 @@ private IEnumerator RestoreAndroidTextCoroutine()
 
         if (TouchScreenKeyboard.visible)
         {
-            if (!textRestored)
+            // Only step in if the keyboard actually wiped the text (the known
+            // Unity bug). If the user has already typed something, don't touch it.
+            if (string.IsNullOrEmpty(inputField.text) && !string.IsNullOrEmpty(androidTextCache))
             {
                 inputField.SetTextWithoutNotify(androidTextCache);
                 if (inputField.touchScreenKeyboard != null)
                     inputField.touchScreenKeyboard.text = androidTextCache;
-                textRestored = true;
+
+                int pos = androidTextCache.Length;
+                inputField.caretPosition = pos;
+                inputField.selectionAnchorPosition = pos;
+                inputField.selectionFocusPosition = pos;
+                ApplyCaretSettings();
             }
-
-            ApplyCaretSettings();
-
-            yield return new WaitForSeconds(0.05f);
-            if (inputField.touchScreenKeyboard != null)
-                inputField.touchScreenKeyboard.text = androidTextCache;
-            inputField.SetTextWithoutNotify(androidTextCache);
-            ApplyCaretSettings();
             yield break;
         }
     }

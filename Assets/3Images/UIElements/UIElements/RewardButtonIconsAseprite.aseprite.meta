@@ -651,6 +651,27 @@ ScriptedImporter:
     edges: []
     tessellationDetail: 0
     uvTransform: {x: 0, y: 0}
+  - name: RewardButtonIconsAseprite_14
+    originalName: 
+    pivot: {x: 0.5, y: 0.5}
+    alignment: 0
+    border: {x: 0, y: 0, z: 0, w: 0}
+    customData: 
+    rect:
+      serializedVersion: 2
+      x: 73
+      y: 5
+      width: 24
+      height: 23
+    spriteID: 4beb7a03685383e44bce1ba4663e695d
+    spriteBone: []
+    spriteOutline: []
+    vertices: []
+    spritePhysicsOutline: []
+    indices: 
+    edges: []
+    tessellationDetail: 0
+    uvTransform: {x: 0, y: 0}
   tileSetImportData:
   - name: Frame_0
     originalName: 
@@ -1253,6 +1274,15 @@ ScriptedImporter:
         width: 26
         height: 25
       spriteId: dc0f0074f1786834c9e79018d7621800
+    - name: Frame_14
+      frameIndex: 14
+      additiveSortOrder: 0
+      cellRect:
+        x: 0
+        y: 0
+        width: 26
+        height: 25
+      spriteId: ba51d50834a3e6647ae1797a09a5186e
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
