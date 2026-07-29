@@ -18,13 +18,15 @@ public class GameManager : MonoBehaviour
     #endregion
 
     #region Serialized Fields
+    // In the serialized fields section (around line 40):
     [Header("Enemy Settings")]
     [SerializeField] private GameObject[] enemyPrefabs;
-    [SerializeField] private Transform morningSpawnStart;   // CHANGED (was morningSpawnPoint)
-    [SerializeField] private Transform morningSpawnEnd;     // ADD
-    [SerializeField] private Transform afternoonSpawnStart; // CHANGED (was afternoonSpawnPoint)
-    [SerializeField] private Transform afternoonSpawnEnd;   // ADD
+    [SerializeField] private Transform morningSpawnStart;
+    [SerializeField] private Transform morningSpawnEnd;
+    [SerializeField] private Transform afternoonSpawnStart;
+    [SerializeField] private Transform afternoonSpawnEnd;
     [SerializeField] private Transform eveningSpawnPoint;
+    public Transform EveningSpawnPoint => eveningSpawnPoint;
 
     [Header("Time Settings")]
     [Range(0, 23)][SerializeField] private int morningHour = 6;
@@ -769,10 +771,10 @@ public class GameManager : MonoBehaviour
         DestroyAllUnits();
         yield return null;
 
-        yield return SpawnUnitsAsync(spearerPrefab, spearerZone, lastSpearer);
-        yield return SpawnUnitsAsync(archerPrefab, archerZone, lastArcher);
-        yield return SpawnUnitsAsync(knightPrefab, knightZone, lastKnight);
-        yield return SpawnUnitsAsync(magePrefab, mageZone, lastMage);
+        yield return SpawnUnitsAsync(spearerPrefab, spearerZone, lastSpearer, PrefsManager.LoadSpearerPositions, PrefsManager.SaveSpearerPositions);
+        yield return SpawnUnitsAsync(archerPrefab, archerZone, lastArcher, PrefsManager.LoadArcherPositions, PrefsManager.SaveArcherPositions);
+        yield return SpawnUnitsAsync(knightPrefab, knightZone, lastKnight, PrefsManager.LoadKnightPositions, PrefsManager.SaveKnightPositions);
+        yield return SpawnUnitsAsync(magePrefab, mageZone, lastMage, PrefsManager.LoadMagePositions, PrefsManager.SaveMagePositions);
 
         isSpawning = false;
     }
@@ -780,18 +782,43 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float minUnitSpawnSpacing = 0.6f; // min distance kept between units spawned in the same zone
     [SerializeField] private int maxSpawnPositionAttempts = 12; // tries before falling back to the least-crowded candidate
 
-    private IEnumerator SpawnUnitsAsync(GameObject prefab, Transform zone, int count)
+    // Each unit "slot" (index within its type) keeps the position it was first given for the
+    // day, loaded from/saved to PlayerPrefs, so units don't jump around on respawn or app
+    // relaunch. PrefsManager.ResetUnits() clears these after each battle so tomorrow is fresh.
+    private IEnumerator SpawnUnitsAsync(GameObject prefab, Transform zone, int count,
+        Func<List<Vector3>> loadPositions, Action<List<Vector3>> savePositions)
     {
         if (!CanSpawnUnits(prefab, zone, count)) yield break;
         BoxCollider2D box = zone.GetComponent<BoxCollider2D>();
         int batchSize = 20;
         int spawnedInBatch = 0;
-        List<Vector3> usedPositions = new List<Vector3>();
+
+        // Saved positions are stored LOCAL to the zone, not world space. The zone can move
+        // (parallax scroll resets on relaunch, resolution-driven rescaling, etc.) between the
+        // moment a slot was saved and the moment it's reused, so we always re-derive the
+        // current world position from the zone's live transform rather than trusting a cached
+        // world Vector3.
+        List<Vector3> savedLocalPositions = loadPositions();
+        List<Vector3> usedWorldPositions = new List<Vector3>();
+        foreach (Vector3 localPos in savedLocalPositions)
+            usedWorldPositions.Add(zone.TransformPoint(localPos));
+        bool positionsChanged = false;
 
         for (int i = 0; i < count; i++)
         {
-            Vector3 pos = box != null ? GetSpacedRandomPositionInBox(zone, box, usedPositions) : zone.position;
-            usedPositions.Add(pos);
+            Vector3 pos;
+            if (i < savedLocalPositions.Count)
+            {
+                pos = zone.TransformPoint(savedLocalPositions[i]);
+            }
+            else
+            {
+                pos = box != null ? GetSpacedRandomPositionInBox(zone, box, usedWorldPositions) : zone.position;
+                usedWorldPositions.Add(pos);
+                savedLocalPositions.Add(zone.InverseTransformPoint(pos));
+                positionsChanged = true;
+            }
+
             GameObject unit = Instantiate(prefab, pos, Quaternion.identity);
             unit.transform.SetParent(zone);
             ApplySortingOrder(unit);
@@ -837,6 +864,9 @@ public class GameManager : MonoBehaviour
                 yield return null;
             }
         }
+
+        if (positionsChanged)
+            savePositions(savedLocalPositions);
     }
 
     private void DestroyAllUnits()
@@ -847,11 +877,10 @@ public class GameManager : MonoBehaviour
 
     private Vector3 GetRandomPositionInBox(Transform zone, BoxCollider2D box)
     {
-        Vector2 size = box.size;
-        Vector2 offset = new Vector2(
-            UnityEngine.Random.Range(-size.x / 2f, size.x / 2f),
-            UnityEngine.Random.Range(-size.y / 2f, size.y / 2f));
-        return zone.position + (Vector3)offset;
+        Bounds bounds = box.bounds;
+        float x = UnityEngine.Random.Range(bounds.min.x, bounds.max.x);
+        float y = UnityEngine.Random.Range(bounds.min.y, bounds.max.y);
+        return new Vector3(x, y, 0f);
     }
 
     // Picks a random point in the box, retrying a few times to keep it at
@@ -906,7 +935,7 @@ public class GameManager : MonoBehaviour
 
     private void ResetUnitsAfterBattle()
     {
-        PrefsManager.SaveAll(0, 0, 0, 0);
+        PrefsManager.ResetUnits(); // clears counts AND today's saved unit/battlefield-sprite positions
         PrefsManager.SavePostBattleResetDone(true);
 
         LoadUnitCounts();
@@ -1492,7 +1521,7 @@ public class GameManager : MonoBehaviour
     #region Day Reset
     private void ResetForNewDay()
     {
-        PrefsManager.SaveAll(0, 0, 0, 0);
+        PrefsManager.ResetUnits(); // clears counts AND today's saved unit/battlefield-sprite positions
         PrefsManager.SaveCountdownCompletedDate("");
         PrefsManager.SaveBattleTriggered(false);
         PrefsManager.SaveBattleCompleted(false);

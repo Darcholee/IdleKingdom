@@ -63832,7 +63832,6 @@ MonoBehaviour:
   maxSpawnPositionAttempts: 12
   checkInterval: 0.5
   fadeDuration: 0.5
-  enableDebugLogs: 1
 --- !u!1 &848880458
 GameObject:
   m_ObjectHideFlags: 0
@@ -71585,7 +71584,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5294118, y: 0}
-    oldSize: {x: 0.37777779, y: 0.42222223}
+    oldSize: {x: 0.37777779, y: 0.4}
     newSize: {x: 0.37777779, y: 0.42222223}
     adaptiveTilingThreshold: 0.5
     drawMode: 0

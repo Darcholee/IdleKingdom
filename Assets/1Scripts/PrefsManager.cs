@@ -72,6 +72,21 @@ public class WrapupSessionData
     public List<string> choreLabels = new List<string>();
     public string sessionDate = "";
 }
+
+// NEW: For battlefield sprite slot data (position + sprite index)
+[System.Serializable]
+public class SpriteSlotData
+{
+    public Vector3 localPosition;
+    public int spriteIndex;
+}
+
+// Helper to serialise/deserialise a list
+[System.Serializable]
+public class SerializableList<T>
+{
+    public List<T> list = new List<T>();
+}
 #endregion
 
 public static class PrefsManager
@@ -115,7 +130,6 @@ public static class PrefsManager
     private const string LastSaveDateKey = "LastSaveDate";
     private const string FirstLaunchKey = "FirstLaunch";
 
-    // NEW: Ruler configuration
     private const string RulerConfigKey = "RulerConfig";
     #endregion
 
@@ -147,6 +161,10 @@ public static class PrefsManager
     private const string KnightBaseAttackKey = "KnightBaseAttack";
     private const string MageBaseHealthKey = "MageBaseHealth";
     private const string MageBaseAttackKey = "MageBaseAttack";
+
+    // --- Battlefield sprite slot persistence ---
+    private const string BattlefieldSlotDataKeysListKey = "BattlefieldSlotDataKeys";
+    private const string BattlefieldSlotDataKeyPrefix = "BattlefieldSlotData_";
 
     #region First Launch Management
     public static bool IsFirstLaunch()
@@ -335,7 +353,7 @@ public static class PrefsManager
     public static float LoadMageCooldownMultiplier() => PlayerPrefs.GetFloat(MageCooldownMultKey, 1.0f);
     #endregion
 
-    #region Position Management
+    #region Position Management (Unit positions)
     public static void SaveSpearerPositions(List<Vector3> positions) => SavePositions(SpearerPositionsKey, positions);
     public static void SaveArcherPositions(List<Vector3> positions) => SavePositions(ArcherPositionsKey, positions);
     public static void SaveKnightPositions(List<Vector3> positions) => SavePositions(KnightPositionsKey, positions);
@@ -378,6 +396,56 @@ public static class PrefsManager
             Debug.LogError($"Failed to load positions from key {key}: {e.Message}");
             return new List<Vector3>();
         }
+    }
+    #endregion
+
+    #region Battlefield Sprite Slot Management (position + sprite index)
+    public static List<SpriteSlotData> LoadBattlefieldSlotData(string entryKey)
+    {
+        if (string.IsNullOrEmpty(entryKey)) return new List<SpriteSlotData>();
+        string json = PlayerPrefs.GetString(BattlefieldSlotDataKeyPrefix + entryKey, "");
+        if (string.IsNullOrEmpty(json)) return new List<SpriteSlotData>();
+
+        try
+        {
+            var wrapper = JsonUtility.FromJson<SerializableList<SpriteSlotData>>(json);
+            return wrapper?.list ?? new List<SpriteSlotData>();
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"Failed to load battlefield slot data for key {entryKey}: {e.Message}");
+            return new List<SpriteSlotData>();
+        }
+    }
+
+    public static void SaveBattlefieldSlotData(string entryKey, List<SpriteSlotData> data)
+    {
+        if (string.IsNullOrEmpty(entryKey) || data == null) return;
+
+        var wrapper = new SerializableList<SpriteSlotData> { list = data };
+        string json = JsonUtility.ToJson(wrapper);
+        PlayerPrefs.SetString(BattlefieldSlotDataKeyPrefix + entryKey, json);
+        UpdateLastSaveDate();
+
+        // Track the key so we can clear all later
+        List<string> keys = LoadStringList(BattlefieldSlotDataKeysListKey);
+        if (!keys.Contains(entryKey))
+        {
+            keys.Add(entryKey);
+            SaveStringList(BattlefieldSlotDataKeysListKey, keys);
+        }
+        PlayerPrefs.Save();
+    }
+
+    public static void ClearAllBattlefieldSlotData()
+    {
+        List<string> keys = LoadStringList(BattlefieldSlotDataKeysListKey);
+        foreach (string key in keys)
+        {
+            PlayerPrefs.DeleteKey(BattlefieldSlotDataKeyPrefix + key);
+        }
+        PlayerPrefs.DeleteKey(BattlefieldSlotDataKeysListKey);
+        PlayerPrefs.Save();
     }
     #endregion
 
@@ -518,7 +586,7 @@ public static class PrefsManager
     }
     #endregion
 
-    #region Ruler Configuration (NEW)
+    #region Ruler Configuration
     public static void SaveRulerConfig(int config)
     {
         PlayerPrefs.SetInt(RulerConfigKey, config);
@@ -873,6 +941,7 @@ public static class PrefsManager
         PlayerPrefs.DeleteKey(ArcherPositionsKey);
         PlayerPrefs.DeleteKey(KnightPositionsKey);
         PlayerPrefs.DeleteKey(MagePositionsKey);
+        ClearAllBattlefieldSlotData();  // <-- clear both positions and sprite indices
         PlayerPrefs.Save();
     }
 

@@ -52,9 +52,6 @@ public class BattlefieldController : MonoBehaviour
     [Header("Fade Settings")]
     public float fadeDuration = 0.5f;
 
-    [Header("Debug")]
-    public bool enableDebugLogs = true;
-
     private Dictionary<SpawnEntry, List<GameObject>> spawnedObjects = new Dictionary<SpawnEntry, List<GameObject>>();
     private Dictionary<SpawnEntry, int> lastCounts = new Dictionary<SpawnEntry, int>();
 
@@ -66,26 +63,24 @@ public class BattlefieldController : MonoBehaviour
 
     private void Start()
     {
+        // --- FIX: Added return if no spawn entries ---
         if (spawnEntries.Count == 0)
-            Debug.LogWarning("BattlefieldController: No spawn entries defined.");
+        {
+            Debug.LogWarning("BattlefieldController: No spawn entries defined. Disabling.");
+            return;
+        }
 
         foreach (SpawnEntry entry in spawnEntries)
         {
             if (entry == null) continue;
             spawnedObjects[entry] = new List<GameObject>();
             lastCounts[entry] = -1;
-
-            if (enableDebugLogs)
-                Debug.Log($"[Frame {Time.frameCount}] Entry for region '{entry.region?.name}' has {entry.sprites?.Count ?? 0} sprites, threshold={entry.unitThreshold}, countMode={entry.countMode}");
         }
 
         currentDate = System.DateTime.Now.ToString("yyyy-MM-dd");
         UpdateSpawns();
         StartCoroutine(UpdateSpawnsRoutine());
         StartCoroutine(DailyResetCheck());
-
-        if (enableDebugLogs)
-            Debug.Log($"[Frame {Time.frameCount}] BattlefieldController started. Entries: {spawnEntries.Count}");
     }
 
     private void OnDestroy()
@@ -106,11 +101,7 @@ public class BattlefieldController : MonoBehaviour
             string newDate = System.DateTime.Now.ToString("yyyy-MM-dd");
             if (newDate != currentDate)
             {
-                currentDate = newDate;
-                isBattleApproaching = false;
-                isPostBattle = false;
-                ClearAllSpawns();
-                if (enableDebugLogs) Debug.Log($"[Frame {Time.frameCount}] BattlefieldController: Daily reset.");
+                ResetForNewDay();
             }
         }
     }
@@ -135,8 +126,6 @@ public class BattlefieldController : MonoBehaviour
         string todayStr = System.DateTime.Now.ToString("yyyy-MM-dd");
         bool battleCompletedToday = PrefsManager.LoadBattleCompleted()
             && PrefsManager.LoadCountdownCompletedDate() == todayStr;
-        if (enableDebugLogs)
-            Debug.Log($"[Frame {frame}] enemyAtCastle={enemyAtCastle}, GameManager.battleActive={GameManager.battleActive}, pastTargetHour={pastTargetHour}");
 
         // Get unit counts – this is the source of truth for this frame
         List<UnitManager> units = UnitManager.AllUnits;
@@ -157,30 +146,22 @@ public class BattlefieldController : MonoBehaviour
             }
         }
 
-        // Log only when there's a change or when debugging
-        if (enableDebugLogs && (allCount != 0 || spearerCount != 0 || archerCount != 0 || knightCount != 0 || mageCount != 0))
+        for (int entryIndex = 0; entryIndex < spawnEntries.Count; entryIndex++)
         {
-            Debug.Log($"[Frame {frame}] Counts: All={allCount}, S={spearerCount}, A={archerCount}, K={knightCount}, M={mageCount}");
-        }
-
-        foreach (SpawnEntry entry in spawnEntries)
-        {
+            SpawnEntry entry = spawnEntries[entryIndex];
             if (entry == null)
             {
-                Debug.LogWarning("Spawn entry is null.");
                 continue;
             }
 
             // Validate entry
             if (entry.sprites == null || entry.sprites.Count == 0)
             {
-                if (enableDebugLogs) Debug.LogWarning($"Entry '{entry.region?.name}' has no sprites. Skipping.");
                 continue;
             }
 
             if (entry.region == null)
             {
-                if (enableDebugLogs) Debug.LogWarning("Entry has null region. Skipping.");
                 continue;
             }
 
@@ -190,7 +171,6 @@ public class BattlefieldController : MonoBehaviour
                 spawnedObjects[entry] = new List<GameObject>();
                 list = spawnedObjects[entry];
                 lastCounts[entry] = -1;
-                if (enableDebugLogs) Debug.Log($"Added missing entry for region '{entry.region.name}' to dictionary.");
             }
 
             list.RemoveAll(obj => obj == null);
@@ -210,9 +190,6 @@ public class BattlefieldController : MonoBehaviour
             int effectiveCount = GetEffectiveUnitCount(entry.countMode, allCount, spearerCount, archerCount, knightCount, mageCount);
             bool shouldSpawn = entry.unitThreshold <= 0 || effectiveCount >= entry.unitThreshold;
 
-            if (enableDebugLogs)
-                Debug.Log($"[Frame {frame}] Entry '{entry.region.name}': effective={effectiveCount}, threshold={entry.unitThreshold}, shouldSpawn={shouldSpawn}, currentSpawnCount={list.Count}");
-
             if (shouldSpawn && !enemyAtCastle)
             {
                 // One sprite instance per unit, or per full multiple of unitThreshold, depending on scalingMode.
@@ -227,20 +204,17 @@ public class BattlefieldController : MonoBehaviour
                     targetCount = effectiveCount * entry.spawnCount;
                 }
 
-                if (list.Count != targetCount && enableDebugLogs)
-                    Debug.Log($"[Frame {frame}] Entry {entry.region.name}: targetCount={targetCount}, current={list.Count}");
+                string entryKey = $"{entryIndex}_{entry.region.name}";
 
                 while (list.Count < targetCount)
                 {
-                    GameObject obj = SpawnSprite(entry, list);
+                    GameObject obj = SpawnSprite(entry, entryKey, list.Count, list);
                     if (obj != null)
                     {
                         list.Add(obj);
-                        if (enableDebugLogs) Debug.Log($"[Frame {frame}] Spawned sprite '{obj.name}' at {obj.transform.position}, parent={obj.transform.parent?.name}");
                     }
                     else
                     {
-                        if (enableDebugLogs) Debug.LogWarning($"[Frame {frame}] SpawnSprite returned null for entry '{entry.region.name}'.");
                         break;
                     }
                 }
@@ -254,7 +228,6 @@ public class BattlefieldController : MonoBehaviour
             }
             else if (!shouldSpawn && list.Count > 0 && !enemyAtCastle)
             {
-                if (enableDebugLogs) Debug.Log($"[Frame {frame}] Removing all sprites for {entry.region.name} (count {list.Count}) because effective={effectiveCount} < threshold={entry.unitThreshold}");
                 StartCoroutine(FadeAndRemoveList(list));
                 list.Clear();
             }
@@ -279,26 +252,18 @@ public class BattlefieldController : MonoBehaviour
 
         if (PrefsManager.LoadCountdownCompletedDate() == today && PrefsManager.LoadBattleTriggered())
         {
-            if (enableDebugLogs)
-                Debug.Log($"[Frame {Time.frameCount}] CheckEnemyAtCastle: TRUE via PrefsManager (countdownDate={PrefsManager.LoadCountdownCompletedDate()}, battleTriggered={PrefsManager.LoadBattleTriggered()})");
             return true;
         }
 
         return false;
     }
 
+    // --- FIX: Use public property instead of reflection ---
     private Vector3 GetCastlePosition()
     {
-        if (GameManager.Instance != null)
+        if (GameManager.Instance != null && GameManager.Instance.EveningSpawnPoint != null)
         {
-            var field = typeof(GameManager).GetField("eveningSpawnPoint",
-                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            if (field != null)
-            {
-                Transform eveningPoint = field.GetValue(GameManager.Instance) as Transform;
-                if (eveningPoint != null)
-                    return eveningPoint.position;
-            }
+            return GameManager.Instance.EveningSpawnPoint.position;
         }
         return Vector3.zero;
     }
@@ -318,42 +283,69 @@ public class BattlefieldController : MonoBehaviour
         }
     }
 
-    private GameObject SpawnSprite(SpawnEntry entry, List<GameObject> existingInRegion)
+    // slotIndex is this sprite's position within the region (existingInRegion.Count before adding it).
+    // Slot data (position AND sprite index) is cached in PlayerPrefs so the same slot re-spawns
+    // with the same sprite and position for the rest of the day (across app relaunches).
+    private GameObject SpawnSprite(SpawnEntry entry, string entryKey, int slotIndex, List<GameObject> existingInRegion)
     {
         BoxCollider2D box = entry.region.GetComponent<BoxCollider2D>();
+        Transform regionTransform = entry.region.transform;
+        Sprite selectedSprite = null;
         Vector3 spawnPos;
-        if (box == null)
+
+        // Load saved slot data for this entry
+        List<SpriteSlotData> savedSlots = PrefsManager.LoadBattlefieldSlotData(entryKey);
+
+        if (slotIndex < savedSlots.Count)
         {
-            Debug.LogWarning($"Region '{entry.region.name}' has no BoxCollider2D. Spawning at region position.");
-            spawnPos = entry.region.transform.position;
+            // Reuse saved position and sprite index
+            Vector3 localPos = savedSlots[slotIndex].localPosition;
+            spawnPos = regionTransform.TransformPoint(localPos);
+            int spriteIdx = savedSlots[slotIndex].spriteIndex;
+            if (spriteIdx >= 0 && spriteIdx < entry.sprites.Count)
+                selectedSprite = entry.sprites[spriteIdx];
+            else
+                selectedSprite = entry.sprites[0];
         }
         else
         {
-            spawnPos = GetSpacedRandomPositionInBox(box, existingInRegion);
+            // New slot: generate random position and pick a random sprite
+            if (box == null)
+            {
+                spawnPos = entry.region.transform.position;
+            }
+            else
+            {
+                spawnPos = GetSpacedRandomPositionInBox(box, existingInRegion);
+            }
+
+            int spriteIdx = UnityEngine.Random.Range(0, entry.sprites.Count);
+            selectedSprite = entry.sprites[spriteIdx];
+
+            // Save the new slot data (position is stored local to the region)
+            SpriteSlotData newSlot = new SpriteSlotData
+            {
+                localPosition = regionTransform.InverseTransformPoint(spawnPos),
+                spriteIndex = spriteIdx
+            };
+            savedSlots.Add(newSlot);
+            PrefsManager.SaveBattlefieldSlotData(entryKey, savedSlots);
         }
 
-        return CreateSpriteGameObject(entry, spawnPos);
+        return CreateSpriteGameObject(entry, spawnPos, selectedSprite);
     }
 
-    private GameObject CreateSpriteGameObject(SpawnEntry entry, Vector3 position)
+    private GameObject CreateSpriteGameObject(SpawnEntry entry, Vector3 position, Sprite selectedSprite)
     {
-        if (entry.sprites == null || entry.sprites.Count == 0)
-        {
-            Debug.LogWarning($"Entry '{entry.region.name}' has no sprites.");
-            return null;
-        }
-
-        Sprite selectedSprite = entry.sprites[Random.Range(0, entry.sprites.Count)];
         if (selectedSprite == null)
         {
-            Debug.LogWarning($"Entry '{entry.region.name}': selected sprite is null (missing reference in list).");
             return null;
         }
 
         Quaternion rotation = Quaternion.identity;
         if (entry.randomRotation)
         {
-            int angle = Random.Range(0, 4) * 90;
+            int angle = UnityEngine.Random.Range(0, 4) * 90;
             rotation = Quaternion.Euler(0, 0, angle);
         }
 
@@ -378,7 +370,7 @@ public class BattlefieldController : MonoBehaviour
 
         if (entry.scaleRange.x != 1f || entry.scaleRange.y != 1f)
         {
-            float scale = Random.Range(entry.scaleRange.x, entry.scaleRange.y);
+            float scale = UnityEngine.Random.Range(entry.scaleRange.x, entry.scaleRange.y);
             obj.transform.localScale = new Vector3(scale, scale, 1f);
         }
 
@@ -388,8 +380,8 @@ public class BattlefieldController : MonoBehaviour
     private Vector3 GetRandomPositionInBox(BoxCollider2D box)
     {
         Bounds bounds = box.bounds;
-        float x = Random.Range(bounds.min.x, bounds.max.x);
-        float y = Random.Range(bounds.min.y, bounds.max.y);
+        float x = UnityEngine.Random.Range(bounds.min.x, bounds.max.x);
+        float y = UnityEngine.Random.Range(bounds.min.y, bounds.max.y);
         return new Vector3(x, y, 0f);
     }
 
@@ -513,34 +505,19 @@ public class BattlefieldController : MonoBehaviour
     {
         yield return new WaitForSeconds(delay);
         RemoveAllSpawnsWithFade();
+        PrefsManager.ClearAllBattlefieldSlotData();  // <-- clear saved slot data
         isPostBattle = false;
-        if (enableDebugLogs) Debug.Log($"[Frame {Time.frameCount}] Post-battle cleanup: faded and removed all spawns after {delay}s delay.");
     }
+
     public void OnEnemyReachedCastle() { isBattleApproaching = true; UpdateSpawns(); }
+
     public void ResetForNewDay()
     {
         currentDate = System.DateTime.Now.ToString("yyyy-MM-dd");
         isBattleApproaching = false;
         isPostBattle = false;
         ClearAllSpawns();
-    }
-
-    [ContextMenu("Debug Print Status")]
-    public void DebugPrintStatus()
-    {
-        Debug.Log("=== BattlefieldController Status ===");
-        Debug.Log($"isBattleApproaching: {isBattleApproaching}");
-        Debug.Log($"isPostBattle: {isPostBattle}");
-        Debug.Log($"currentDate: {currentDate}");
-        int all = UnitManager.AllUnits?.Count ?? 0;
-        Debug.Log($"Total units: {all}");
-        foreach (var entry in spawnEntries)
-        {
-            if (entry == null) continue;
-            int count = spawnedObjects.TryGetValue(entry, out var list) ? list.Count : 0;
-            Debug.Log($"Entry '{entry.region?.name}': threshold={entry.unitThreshold}, countMode={entry.countMode}, stay={entry.stayDuringBattle}, currentSpawns={count}");
-        }
-        Debug.Log("====================================");
+        PrefsManager.ClearAllBattlefieldSlotData();  // <-- clear saved slot data
     }
 
 #if UNITY_EDITOR
