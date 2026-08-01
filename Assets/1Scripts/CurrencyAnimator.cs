@@ -83,7 +83,7 @@ public class CurrencyAnimator : MonoBehaviour
     #region Private Fields
     private RectTransform startRect;
     private readonly List<RectTransform> pool = new List<RectTransform>();
-    private Sprite pendingBurstSprite;   // custom sprite for arrival burst
+    // Removed: private Sprite pendingBurstSprite;   // <- FIX: removed shared field
     #endregion
 
     #region Public Property
@@ -126,10 +126,8 @@ public class CurrencyAnimator : MonoBehaviour
             return;
         }
 
-        pendingBurstSprite = burstSprite;   // store for burst routine
-
         int clamped = Mathf.Max(1, count);
-        StartCoroutine(SpawnRoutine(clamped, endRect, onFirstArrival, onAllArrived, onBurstComplete, onBurstFired));
+        StartCoroutine(SpawnRoutine(clamped, endRect, onFirstArrival, onAllArrived, onBurstComplete, onBurstFired, burstSprite));
     }
     #endregion
 
@@ -138,7 +136,8 @@ public class CurrencyAnimator : MonoBehaviour
         System.Action onFirstArrival = null,
         System.Action onAllArrived = null,
         System.Action onBurstComplete = null,
-        System.Action onBurstFired = null)
+        System.Action onBurstFired = null,
+        Sprite burstSprite = null)   // <- FIX: added burstSprite parameter
     {
         int remaining = count;
         bool firstArrivalFired = false;
@@ -162,12 +161,9 @@ public class CurrencyAnimator : MonoBehaviour
                     OnAllCoinsArrived?.Invoke();
                     onBurstFired?.Invoke();
                     if (useBuiltInArrivalBurst)
-                        StartCoroutine(ArrivalBurstRoutine(endRect, count, onBurstComplete, pendingBurstSprite));
+                        StartCoroutine(ArrivalBurstRoutine(endRect, count, onBurstComplete, burstSprite)); // pass sprite
                     else
                         onBurstComplete?.Invoke();
-
-                    // clear custom sprite after use
-                    pendingBurstSprite = null;
                 }
             }));
             if (spawnStagger > 0f)
@@ -177,6 +173,7 @@ public class CurrencyAnimator : MonoBehaviour
 
     private IEnumerator AnimateIcon(RectTransform icon, RectTransform endRect, System.Action onArrival = null)
     {
+        // ... (unchanged, keep as is)
         icon.gameObject.SetActive(true);
         icon.localScale = Vector3.one;
         icon.localRotation = Quaternion.identity;
@@ -298,6 +295,7 @@ public class CurrencyAnimator : MonoBehaviour
 
     private IEnumerator ArrivalBurstIcon(RectTransform icon, Vector2 origin, float coneAngle, Sprite customSprite)
     {
+        // ... (unchanged)
         icon.gameObject.SetActive(true);
         icon.anchoredPosition = origin;
         icon.localScale = Vector3.one * arrivalBurstStartScale;

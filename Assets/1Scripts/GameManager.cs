@@ -15,6 +15,8 @@ public class GameManager : MonoBehaviour
     #region Singleton
     public static GameManager Instance { get; private set; }
     public static bool battleActive = false;
+    public static bool EssentialLoadComplete = false;
+    public bool IsSpawningUnits => isSpawning;
     #endregion
 
     #region Serialized Fields
@@ -164,8 +166,8 @@ public class GameManager : MonoBehaviour
 
         PrefsManager.MarkFirstLaunchComplete();
 
-        // NEW: Force reset if a new day started while the app was closed
         ForceResetIfNewDay();
+        StartCoroutine(StartupSequence());
     }
 
     private void Update()
@@ -199,6 +201,23 @@ public class GameManager : MonoBehaviour
     {
         if (battleActive || isRefreshingEnemy) return;
         StartCoroutine(RefreshEnemyStateCoroutine());
+    }
+
+    private IEnumerator StartupSequence()
+    {
+        // Wait for the heavy initialisation to finish
+        // (unit spawning, enemy spawning, and any in-progress enemy refresh)
+        while (isSpawning || isSpawningEnemy || isRefreshingEnemy)
+        {
+            yield return null;
+        }
+
+        // One extra frame to ensure all objects are fully initialised
+        yield return null;
+
+        // Signal to all secondary systems that they can now load
+        EssentialLoadComplete = true;
+        Debug.Log("[GameManager] Essential content loaded. Secondary systems may now start.");
     }
 
     private IEnumerator RefreshEnemyStateCoroutine()

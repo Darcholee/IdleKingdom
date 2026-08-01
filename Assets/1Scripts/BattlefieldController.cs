@@ -43,8 +43,8 @@ public class BattlefieldController : MonoBehaviour
     public List<SpawnEntry> spawnEntries = new List<SpawnEntry>();
 
     [Header("Spawn Spacing")]
-    public float minSpriteSpawnSpacing = 0.5f; // min distance kept between sprites spawned in the same region
-    public int maxSpawnPositionAttempts = 12;  // tries before falling back to the least-crowded candidate
+    public float minSpriteSpawnSpacing = 0.5f;
+    public int maxSpawnPositionAttempts = 12;
 
     [Header("Update Frequency")]
     public float checkInterval = 0.5f;
@@ -78,9 +78,24 @@ public class BattlefieldController : MonoBehaviour
         }
 
         currentDate = System.DateTime.Now.ToString("yyyy-MM-dd");
-        UpdateSpawns();
+
+        // --- FIX: Wait for units to finish spawning before first placement ---
+        StartCoroutine(InitialUpdateAfterUnits());
+
         StartCoroutine(UpdateSpawnsRoutine());
         StartCoroutine(DailyResetCheck());
+    }
+
+    // --- NEW: Wait for initial unit spawn to complete ---
+    private IEnumerator InitialUpdateAfterUnits()
+    {
+        while (GameManager.Instance == null || GameManager.Instance.IsSpawningUnits)
+        {
+            yield return null;
+        }
+        yield return null; // one extra frame for AllUnits to sync
+        UpdateSpawns();
+        Debug.Log("[BattlefieldController] Initial sprites placed simultaneously with units.");
     }
 
     private void OnDestroy()
@@ -127,7 +142,6 @@ public class BattlefieldController : MonoBehaviour
         bool battleCompletedToday = PrefsManager.LoadBattleCompleted()
             && PrefsManager.LoadCountdownCompletedDate() == todayStr;
 
-        // Get unit counts – this is the source of truth for this frame
         List<UnitManager> units = UnitManager.AllUnits;
         int allCount = units?.Count ?? 0;
         int spearerCount = 0, archerCount = 0, knightCount = 0, mageCount = 0;
@@ -149,23 +163,11 @@ public class BattlefieldController : MonoBehaviour
         for (int entryIndex = 0; entryIndex < spawnEntries.Count; entryIndex++)
         {
             SpawnEntry entry = spawnEntries[entryIndex];
-            if (entry == null)
-            {
-                continue;
-            }
+            if (entry == null) continue;
 
-            // Validate entry
-            if (entry.sprites == null || entry.sprites.Count == 0)
-            {
-                continue;
-            }
+            if (entry.sprites == null || entry.sprites.Count == 0) continue;
+            if (entry.region == null) continue;
 
-            if (entry.region == null)
-            {
-                continue;
-            }
-
-            // Ensure dictionary contains entry
             if (!spawnedObjects.TryGetValue(entry, out List<GameObject> list))
             {
                 spawnedObjects[entry] = new List<GameObject>();
@@ -192,7 +194,6 @@ public class BattlefieldController : MonoBehaviour
 
             if (shouldSpawn && !enemyAtCastle)
             {
-                // One sprite instance per unit, or per full multiple of unitThreshold, depending on scalingMode.
                 int targetCount;
                 if (entry.scalingMode == SpawnScalingMode.PerThreshold)
                 {
@@ -258,7 +259,6 @@ public class BattlefieldController : MonoBehaviour
         return false;
     }
 
-    // --- FIX: Use public property instead of reflection ---
     private Vector3 GetCastlePosition()
     {
         if (GameManager.Instance != null && GameManager.Instance.EveningSpawnPoint != null)
@@ -283,9 +283,6 @@ public class BattlefieldController : MonoBehaviour
         }
     }
 
-    // slotIndex is this sprite's position within the region (existingInRegion.Count before adding it).
-    // Slot data (position AND sprite index) is cached in PlayerPrefs so the same slot re-spawns
-    // with the same sprite and position for the rest of the day (across app relaunches).
     private GameObject SpawnSprite(SpawnEntry entry, string entryKey, int slotIndex, List<GameObject> existingInRegion)
     {
         BoxCollider2D box = entry.region.GetComponent<BoxCollider2D>();
@@ -293,12 +290,10 @@ public class BattlefieldController : MonoBehaviour
         Sprite selectedSprite = null;
         Vector3 spawnPos;
 
-        // Load saved slot data for this entry
         List<SpriteSlotData> savedSlots = PrefsManager.LoadBattlefieldSlotData(entryKey);
 
         if (slotIndex < savedSlots.Count)
         {
-            // Reuse saved position and sprite index
             Vector3 localPos = savedSlots[slotIndex].localPosition;
             spawnPos = regionTransform.TransformPoint(localPos);
             int spriteIdx = savedSlots[slotIndex].spriteIndex;
@@ -309,7 +304,6 @@ public class BattlefieldController : MonoBehaviour
         }
         else
         {
-            // New slot: generate random position and pick a random sprite
             if (box == null)
             {
                 spawnPos = entry.region.transform.position;
@@ -322,7 +316,6 @@ public class BattlefieldController : MonoBehaviour
             int spriteIdx = UnityEngine.Random.Range(0, entry.sprites.Count);
             selectedSprite = entry.sprites[spriteIdx];
 
-            // Save the new slot data (position is stored local to the region)
             SpriteSlotData newSlot = new SpriteSlotData
             {
                 localPosition = regionTransform.InverseTransformPoint(spawnPos),
@@ -385,10 +378,6 @@ public class BattlefieldController : MonoBehaviour
         return new Vector3(x, y, 0f);
     }
 
-    // Retries a few times to find a spot at least minSpriteSpawnSpacing away
-    // (checked on both x and y) from sprites already spawned in this region.
-    // Falls back to the least-crowded candidate if nothing clears in time,
-    // so squarer regions spread out on both axes instead of clumping.
     private Vector3 GetSpacedRandomPositionInBox(BoxCollider2D box, List<GameObject> existingInRegion)
     {
         Vector3 bestPos = GetRandomPositionInBox(box);
@@ -505,7 +494,7 @@ public class BattlefieldController : MonoBehaviour
     {
         yield return new WaitForSeconds(delay);
         RemoveAllSpawnsWithFade();
-        PrefsManager.ClearAllBattlefieldSlotData();  // <-- clear saved slot data
+        PrefsManager.ClearAllBattlefieldSlotData();
         isPostBattle = false;
     }
 
@@ -517,7 +506,7 @@ public class BattlefieldController : MonoBehaviour
         isBattleApproaching = false;
         isPostBattle = false;
         ClearAllSpawns();
-        PrefsManager.ClearAllBattlefieldSlotData();  // <-- clear saved slot data
+        PrefsManager.ClearAllBattlefieldSlotData();
     }
 
 #if UNITY_EDITOR

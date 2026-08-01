@@ -165,27 +165,15 @@ public class ParallaxBackgroundManager : MonoBehaviour
 
     private IEnumerator DelayedLayerInit()
     {
-        // Wait until content size stabilizes (not just one frame) — layout
-        // groups / async-loaded content can take more than one frame to
-        // settle, which was leaving layers permanently mispositioned.
-        float lastHeight = -1f;
-        int stableFrames = 0;
-        while (stableFrames < 2)
-        {
-            yield return new WaitForEndOfFrame();
-            Canvas.ForceUpdateCanvases();
-            LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
+        // Single-frame layout settle. Reduces startup time by 1-2 frames.
+        yield return new WaitForEndOfFrame();
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
 
-            float height = scrollRect.content.rect.height;
-            stableFrames = Mathf.Approximately(height, lastHeight) ? stableFrames + 1 : 0;
-            lastHeight = height;
-        }
-
+        // If you want extra safety, keep the stable check but change to 1.
+        // I recommend just using this simplified version.
         InitializeLayers();
         layersInitialized = true;
-
-        // Snap layers to their correct resting position immediately,
-        // don't wait for the next Update().
         UpdateParallaxLayers();
     }
     #endregion

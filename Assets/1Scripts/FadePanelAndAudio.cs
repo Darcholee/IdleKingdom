@@ -13,20 +13,38 @@ public class AutoFadePanelAndAudio : MonoBehaviour
     [Tooltip("The CanvasGroup of the panel to fade (controls alpha).")]
     public CanvasGroup panelCanvasGroup;
 
+    [Header("Child Image Fade (optional)")]
+    [Tooltip("Add a CanvasGroup component to your child image and assign it here. " +
+             "It fades independently of the panel, with its own delay/duration below, " +
+             "instead of being multiplied together with the panel's fade.")]
+    public CanvasGroup imageCanvasGroup;
+
     [Header("Audio Fade In")]
     [Tooltip("Audio sources that will fade in from volume 0 to their original volume.")]
     public AudioSource[] audioSources;
 
-    [Header("Settings")]
-    [Tooltip("Duration of the fade (seconds).")]
+    [Header("Panel Settings")]
+    [Tooltip("Duration of the panel fade (seconds).")]
     public float fadeDuration = 1.0f;
 
-    [Header("Initial Delay")]
-    [Tooltip("How long to stay fully opaque before starting the fade (seconds).")]
+    [Header("Panel Initial Delay")]
+    [Tooltip("How long the panel stays fully opaque before starting its fade (seconds).")]
     public float initialDelay = 0.2f;
 
-    [Tooltip("Alternatively, wait a number of frames before starting the fade (overrides initialDelay if > 0).")]
+    [Tooltip("Alternatively, wait a number of frames before starting the panel fade (overrides initialDelay if > 0).")]
     public int initialFrameDelay = 2;
+
+    [Header("Image Settings")]
+    [Tooltip("Duration of the child image's fade (seconds). Only used if Image Canvas Group is assigned.")]
+    public float imageFadeDuration = 1.0f;
+
+    [Header("Image Initial Delay")]
+    [Tooltip("How long the image stays fully opaque before starting its fade (seconds). " +
+             "Set smaller than Initial Delay to have the image fade out before the panel.")]
+    public float imageInitialDelay = 0f;
+
+    [Tooltip("Alternatively, wait a number of frames before starting the image fade (overrides imageInitialDelay if > 0).")]
+    public int imageInitialFrameDelay = 0;
 
     // Store original volumes of each audio source
     private float[] originalVolumes;
@@ -49,6 +67,10 @@ public class AutoFadePanelAndAudio : MonoBehaviour
 
         // Set CanvasGroup alpha to fully opaque
         panelCanvasGroup.alpha = 1f;
+
+        // Child image starts fully opaque too, faded independently below
+        if (imageCanvasGroup != null)
+            imageCanvasGroup.alpha = 1f;
 
         // --- Setup audio: store original volumes and start at 0 ---
         if (audioSources != null && audioSources.Length > 0)
@@ -76,8 +98,11 @@ public class AutoFadePanelAndAudio : MonoBehaviour
             Debug.LogWarning("AutoFadePanelAndAudio: No AudioSources assigned. Audio fade will be skipped.");
         }
 
-        // Start the delayed fade routine
+        // Start the delayed fade routines (panel+audio and image run independently)
         StartCoroutine(DelayedFadeRoutine());
+
+        if (imageCanvasGroup != null)
+            StartCoroutine(DelayedImageFadeRoutine());
     }
 
     /// <summary>
@@ -177,5 +202,37 @@ public class AutoFadePanelAndAudio : MonoBehaviour
 
         // Optional: deactivate panel after fade (prevents blocking clicks)
         // if (panelCanvasGroup != null) panelCanvasGroup.gameObject.SetActive(false);
+    }
+
+    private IEnumerator DelayedImageFadeRoutine()
+    {
+        if (imageInitialFrameDelay > 0)
+        {
+            for (int i = 0; i < imageInitialFrameDelay; i++)
+                yield return null;
+        }
+        else if (imageInitialDelay > 0f)
+        {
+            yield return new WaitForSeconds(imageInitialDelay);
+        }
+
+        yield return StartCoroutine(ImageFadeRoutine());
+    }
+
+    private IEnumerator ImageFadeRoutine()
+    {
+        float elapsed = 0f;
+        float startAlpha = imageCanvasGroup.alpha; // Should be 1
+        float targetAlpha = 0f;
+
+        while (elapsed < imageFadeDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / imageFadeDuration);
+            imageCanvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, t);
+            yield return null;
+        }
+
+        imageCanvasGroup.alpha = targetAlpha;
     }
 }

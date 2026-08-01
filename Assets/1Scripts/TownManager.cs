@@ -150,12 +150,31 @@ public class TownManager : MonoBehaviour
 
     private void Start()
     {
-        // Load saved ruler configuration
+        // 1. Load ruler configuration (fast, no heavy instantiation)
         int savedConfig = PrefsManager.LoadRulerConfig();
         currentRulerConfig = (RulerOption)savedConfig;
-        ApplyRulerConfiguration();
+        ApplyRulerConfiguration(); // updates ruler objects
 
-        ApplyTimeOfDay(currentTimeOfDay);
+        // 2. Update building sprites immediately (just swapping Sprite references)
+        UpdateTimeOfDay(); // sets currentTimeOfDay
+        UpdateBuildings(currentTimeOfDay); // applies sprites to static buildings
+
+        // 3. Start NPC/Animal spawning only after essential game objects are ready
+        StartCoroutine(DelayedTownPopulation());
+    }
+
+    private IEnumerator DelayedTownPopulation()
+    {
+        // Wait for GameManager's essential load signal
+        while (GameManager.Instance == null || !GameManager.EssentialLoadComplete)
+        {
+            yield return null;
+        }
+
+        yield return null;
+
+        // Now spawn all NPCs and field animals
+        SpawnForTime(currentTimeOfDay);
     }
 
     private void Update()

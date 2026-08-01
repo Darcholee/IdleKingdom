@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using System.Collections;
 
 public class BlacksmithPanelManager : MonoBehaviour
 {
@@ -34,9 +35,13 @@ public class BlacksmithPanelManager : MonoBehaviour
 
     private void Start()
     {
-        // Always write base stats on Start. These are preserved through DeleteAllData
-        // so Load* methods always have a real prefab value to fall back to.
         WriteBaseStatsToPrefs();
+        StartCoroutine(RefreshStatsNextFrame());
+    }
+
+    private IEnumerator RefreshStatsNextFrame()
+    {
+        yield return null; // Wait one frame for UI to settle
         RefreshAllUnitStats();
     }
 

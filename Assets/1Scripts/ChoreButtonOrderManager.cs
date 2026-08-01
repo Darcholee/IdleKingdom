@@ -28,7 +28,22 @@ public class ChoreButtonOrderManager : MonoBehaviour
     #region Unity Lifecycle
     private void Start()
     {
-        StartCoroutine(LoadAndInstantiateButtonsAsync());
+        StartCoroutine(DelayedStart());
+    }
+
+    private IEnumerator DelayedStart()
+    {
+        // Wait until GameManager signals that essential objects are ready
+        while (GameManager.Instance == null || !GameManager.EssentialLoadComplete)
+        {
+            yield return null;
+        }
+
+        // Wait one more frame to avoid a massive spike
+        yield return null;
+
+        // Now load and instantiate all chore buttons
+        yield return LoadAndInstantiateButtonsAsync();
         RefreshOrder();
     }
     #endregion
@@ -36,7 +51,6 @@ public class ChoreButtonOrderManager : MonoBehaviour
     #region Public Methods
     public void RefreshOrder()
     {
-        SortUnitButtonsBySiblingIndex();
         ApplyHierarchyOrder();
     }
 

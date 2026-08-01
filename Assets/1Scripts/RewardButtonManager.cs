@@ -1,4 +1,4 @@
-﻿// RewardButtonManager.cs (only the modified PlayCurrencyAnimation method and relevant parts are shown; the rest of the file remains identical, but we include the whole file for clarity)
+﻿// RewardButtonManager.cs
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -100,6 +100,10 @@ public class RewardButtonManager : MonoBehaviour
     private float arrivalAnimationStartTime;
     private int lastArrivalAnimationIndex = -1;
     private Sprite savedInitialSprite;
+
+    // NEW: CanvasGroups for input fields to control raycast blocking
+    private CanvasGroup priceCanvasGroup;
+    private CanvasGroup titleCanvasGroup;
     #endregion
 
     #region Unity Lifecycle
@@ -124,7 +128,7 @@ public class RewardButtonManager : MonoBehaviour
         SetupHeaderImageRaycast();
         UpdatePriceDisplay();
 
-        // --- NEW: Re‑apply saved header sprite from persistent data ---
+        // Re‑apply saved header sprite from persistent data
         if (!string.IsNullOrEmpty(buttonID))
         {
             var data = PrefsManager.LoadRewardButtonData(buttonID);
@@ -184,6 +188,7 @@ public class RewardButtonManager : MonoBehaviour
 
     private void SetupInputFields()
     {
+        // --- PRICE INPUT FIELD ---
         if (priceInputField != null)
         {
             priceInputField.contentType = TMP_InputField.ContentType.IntegerNumber;
@@ -201,9 +206,16 @@ public class RewardButtonManager : MonoBehaviour
 
             var priceText = priceInputField.textComponent;
             if (priceText != null)
-                priceText.raycastTarget = false;
+                priceText.raycastTarget = false; // also disable text raycast
+
+            // Ensure CanvasGroup exists and set initial state
+            priceCanvasGroup = priceInputField.gameObject.GetComponent<CanvasGroup>();
+            if (priceCanvasGroup == null)
+                priceCanvasGroup = priceInputField.gameObject.AddComponent<CanvasGroup>();
+            priceCanvasGroup.blocksRaycasts = false;
         }
 
+        // --- TITLE INPUT FIELD ---
         if (titleInputField != null)
         {
             titleInputField.interactable = false;
@@ -220,6 +232,11 @@ public class RewardButtonManager : MonoBehaviour
             var titleText = titleInputField.textComponent;
             if (titleText != null)
                 titleText.raycastTarget = false;
+
+            titleCanvasGroup = titleInputField.gameObject.GetComponent<CanvasGroup>();
+            if (titleCanvasGroup == null)
+                titleCanvasGroup = titleInputField.gameObject.AddComponent<CanvasGroup>();
+            titleCanvasGroup.blocksRaycasts = false;
         }
     }
 
@@ -382,18 +399,35 @@ public class RewardButtonManager : MonoBehaviour
             headerImage.sprite = defaultHeaderSprite;
     }
 
+    // ── FIX: Toggle CanvasGroup blocksRaycasts ──
     private void UpdateInputFieldInteractivity()
     {
+        // Price input field
         if (priceInputField != null)
         {
             priceInputField.interactable = isEditable;
-            if (priceInputFieldImage != null) priceInputFieldImage.enabled = isEditable;
+            if (priceInputFieldImage != null)
+            {
+                priceInputFieldImage.enabled = isEditable;
+                // raycastTarget is handled by CanvasGroup, but keep it false for safety
+                priceInputFieldImage.raycastTarget = false;
+            }
+            // Toggle CanvasGroup to block/clip raycasts
+            if (priceCanvasGroup != null)
+                priceCanvasGroup.blocksRaycasts = isEditable;
         }
 
+        // Title input field
         if (titleInputField != null)
         {
             titleInputField.interactable = isEditable;
-            if (titleInputFieldImage != null) titleInputFieldImage.enabled = isEditable;
+            if (titleInputFieldImage != null)
+            {
+                titleInputFieldImage.enabled = isEditable;
+                titleInputFieldImage.raycastTarget = false;
+            }
+            if (titleCanvasGroup != null)
+                titleCanvasGroup.blocksRaycasts = isEditable;
         }
     }
 
@@ -435,9 +469,13 @@ public class RewardButtonManager : MonoBehaviour
     private void OnPriceEditEnd(string value) { SaveTextData(); }
     private void OnTitleEditEnd(string value) { SaveTextData(); }
 
+    // ── FIX: Prevent overlapping animations ──
     private void OnMainButtonClick()
     {
         if (isEditable) return;
+        // Block if any currency animation is already playing
+        if (EconomyManager.IsCurrencyAnimationPlaying) return;
+
         int price = GetNumberValue();
         if (EconomyManager.Instance == null) return;
 
@@ -459,7 +497,7 @@ public class RewardButtonManager : MonoBehaviour
     }
     #endregion
 
-    #region Currency Animation (modified to pass burst sprite)
+    #region Currency Animation
     private void PlayCurrencyAnimation(int price)
     {
         CurrencyAnimator animator = currencyType == CurrencyAnimator.CurrencyType.Diamonds
@@ -506,11 +544,6 @@ public class RewardButtonManager : MonoBehaviour
         arrivalAnimationStartTime = Time.time;
 
         // Cap FPS so the animation cannot finish before the burst fires.
-        // maxSafeFPS = (frameCount - 1) / fullWindow ensures the last frame
-        // is reached exactly when the burst fires at the slowest valid rate.
-        // We take the min of the inspector FPS and this cap, so short/cheap
-        // animations still play at the normal speed and HandleBurstFired
-        // snaps the last frame if they finish early.
         float maxSafeFPS = (fullWindow > 0f && chosenFrames.Length > 1)
             ? (chosenFrames.Length - 1) / fullWindow
             : arrivalAnimationFPS;
@@ -528,7 +561,6 @@ public class RewardButtonManager : MonoBehaviour
     private void HandleBurstFired()
     {
         // Stop the coroutine immediately so it can't advance any more frames
-        // after we force-set the last one, or earlier frames would show after it.
         if (arrivalAnimationCoroutine != null)
         {
             StopCoroutine(arrivalAnimationCoroutine);
@@ -575,11 +607,6 @@ public class RewardButtonManager : MonoBehaviour
         return arrivalAnimationSets[index].frames;
     }
 
-    /// <summary>
-    /// Plays through <paramref name="frames"/> at a consistent <paramref name="fps"/>.
-    /// HandleBurstFired() will force the last frame at the exact moment the burst fires,
-    /// so this coroutine just runs freely and handles cleanup when it finishes.
-    /// </summary>
     private IEnumerator ArrivalAnimationOnce(Sprite[] frames, float fps, Image target)
     {
         float frameDuration = fps > 0f ? 1f / fps : 1f / 12f;
@@ -590,10 +617,7 @@ public class RewardButtonManager : MonoBehaviour
             yield return new WaitForSeconds(frameDuration);
         }
 
-        // Show the last frame and hold it — HandleBurstFired may have already set it,
-        // which is fine; this is just the natural end of the sequence.
         target.sprite = frames[frames.Length - 1];
-
         BakeLastFrame(frames[frames.Length - 1]);
         target.enabled = false;
         arrivalAnimationCoroutine = null;
@@ -917,7 +941,7 @@ public class RewardButtonManager : MonoBehaviour
             if (headerButtonRect != null)
                 headerButtonRect.sizeDelta = headerImage.rectTransform.sizeDelta;
 
-            // --- NEW: Save the header sprite name immediately ---
+            // Save the header sprite name immediately
             if (!string.IsNullOrEmpty(buttonID))
             {
                 var data = PrefsManager.LoadRewardButtonData(buttonID);

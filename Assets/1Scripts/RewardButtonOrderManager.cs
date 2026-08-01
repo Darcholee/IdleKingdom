@@ -26,7 +26,19 @@ public class RewardButtonOrderManager : MonoBehaviour
     #region Unity Lifecycle
     private void Start()
     {
-        StartCoroutine(LoadAndInstantiateButtonsAsync());
+        StartCoroutine(DelayedStart());
+    }
+
+    private IEnumerator DelayedStart()
+    {
+        while (GameManager.Instance == null || !GameManager.EssentialLoadComplete)
+        {
+            yield return null;
+        }
+
+        yield return null;
+
+        yield return LoadAndInstantiateButtonsAsync();
         RefreshOrder();
     }
     #endregion
@@ -35,7 +47,6 @@ public class RewardButtonOrderManager : MonoBehaviour
 
     public void RefreshOrder()
     {
-        SortRewardButtonsBySiblingIndex();
         ApplyHierarchyOrder();
     }
 
