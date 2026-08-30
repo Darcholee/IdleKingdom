@@ -78,6 +78,7 @@ public class UnitManager : MonoBehaviour
 
     private bool battleStarted = false;
     private Transform currentTarget;
+    private Transform trackedEnemy; // nearest live enemy, used for steering before it's in attack range
     private Transform enemyTargetPoint;
     private float actualAttackRange;
     private string currentAnimationState = "";
@@ -211,12 +212,20 @@ public class UnitManager : MonoBehaviour
         {
             hasDetectedEnemy = true;
         }
+
+        if (trackedEnemy == null || !trackedEnemy.gameObject.activeInHierarchy)
+        {
+            trackedEnemy = FindNearestLiveEnemy();
+        }
     }
 
     private void HandleTargetInteraction()
     {
         if (currentTarget == null)
         {
+            // Not close enough to attack yet — steer toward whatever enemy we're tracking
+            // so we don't walk straight past it if it isn't directly ahead.
+            CheckAndCorrectPath(trackedEnemy);
             MoveForward();
             return;
         }
@@ -224,7 +233,7 @@ public class UnitManager : MonoBehaviour
         float distanceToAttack = GetDistanceToEnemyFront(currentTarget);
         if (distanceToAttack > actualAttackRange)
         {
-            CheckAndCorrectPath();
+            CheckAndCorrectPath(currentTarget);
             MoveForward();
         }
         else
@@ -240,6 +249,29 @@ public class UnitManager : MonoBehaviour
         Vector2 rangeCenter = GetRangeCenter();
         Collider2D hit = Physics2D.OverlapCircle(rangeCenter, actualAttackRange, LayerMask.GetMask("Enemy"));
         return (hit != null && hit.CompareTag("Enemy")) ? hit.transform : null;
+    }
+
+    // Finds the closest active enemy in the scene regardless of attack range.
+    // Used purely for path steering, not for triggering attacks.
+    private Transform FindNearestLiveEnemy()
+    {
+        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
+        Transform nearest = null;
+        float nearestSqrDist = float.MaxValue;
+
+        foreach (GameObject enemy in enemies)
+        {
+            if (enemy == null || !enemy.activeInHierarchy) continue;
+
+            float sqrDist = ((Vector2)enemy.transform.position - (Vector2)transform.position).sqrMagnitude;
+            if (sqrDist < nearestSqrDist)
+            {
+                nearestSqrDist = sqrDist;
+                nearest = enemy.transform;
+            }
+        }
+
+        return nearest;
     }
 
     private Vector2 GetRangeCenter()
@@ -278,7 +310,13 @@ public class UnitManager : MonoBehaviour
 
     private void SetInitialMovementDirection()
     {
-        if (enemyTargetPoint != null)
+        trackedEnemy = FindNearestLiveEnemy();
+
+        if (trackedEnemy != null)
+        {
+            movementDirection = ((Vector2)trackedEnemy.position - (Vector2)transform.position).normalized;
+        }
+        else if (enemyTargetPoint != null)
         {
             movementDirection = (enemyTargetPoint.position - transform.position).normalized;
         }
@@ -288,9 +326,9 @@ public class UnitManager : MonoBehaviour
         }
     }
 
-    private void CheckAndCorrectPath()
+    private void CheckAndCorrectPath(Transform target)
     {
-        if (currentTarget == null) return;
+        if (target == null) return;
 
         float distanceThisFrame = Vector3.Distance(transform.position, lastPathCheckPosition);
         distanceTraveled += distanceThisFrame;
@@ -300,18 +338,32 @@ public class UnitManager : MonoBehaviour
 
         distanceTraveled = 0f;
 
-        BoxCollider2D enemyCollider = currentTarget.GetComponent<BoxCollider2D>();
+        BoxCollider2D enemyCollider = target.GetComponent<BoxCollider2D>();
         if (enemyCollider == null) return;
-
-        Vector2 futurePosition = (Vector2)transform.position + movementDirection * actualAttackRange;
 
         Bounds enemyBounds = enemyCollider.bounds;
 
-        bool willIntersectY = futurePosition.y >= enemyBounds.min.y && futurePosition.y <= enemyBounds.max.y;
+        // Look ahead far enough to actually reach the enemy's current horizontal position
+        // (plus attack range as a buffer), rather than a fixed short distance. A short
+        // lookahead only catches misses at the last moment, which is often too late to
+        // correct in time and lets the unit walk straight past the enemy.
+        float horizontalDistance = Mathf.Abs(target.position.x - transform.position.x);
+        float lookaheadDistance = horizontalDistance + actualAttackRange;
 
-        if (!willIntersectY || Mathf.Abs(transform.position.y - currentTarget.position.y) > yAxisThreshold)
+        Vector2 futurePosition = (Vector2)transform.position + movementDirection * lookaheadDistance;
+
+        // Pad the enemy's bounds by the attack range so we only correct when the unit would
+        // actually fail to get within attacking distance, not for every minor offset.
+        bool willIntersectY = futurePosition.y >= enemyBounds.min.y - actualAttackRange
+                            && futurePosition.y <= enemyBounds.max.y + actualAttackRange;
+
+        if (!willIntersectY || Mathf.Abs(transform.position.y - target.position.y) > yAxisThreshold)
         {
-            Vector2 directionToEnemy = (currentTarget.position - transform.position).normalized;
+            // Aim at the nearest point on the enemy's actual collider (its current position,
+            // which may have moved) rather than its transform origin, so the recalculated
+            // angle triangulates a proper intercept.
+            Vector2 aimPoint = enemyCollider.ClosestPoint(transform.position);
+            Vector2 directionToEnemy = (aimPoint - (Vector2)transform.position).normalized;
 
             movementDirection = Vector2.Lerp(movementDirection, directionToEnemy, 0.5f).normalized;
         }

@@ -1,32 +1,21 @@
 using UnityEngine;
 
-[ExecuteAlways]
-[RequireComponent(typeof(SpriteRenderer))]
 public class SpriteCanvasScaler : MonoBehaviour
 {
-    [Header("Reference resolution you designed for")]
+
+    [Header("Default Resolution")]
     public int referenceWidth = 1080;
     public int referenceHeight = 2400;
 
-    [Header("Match 0 = Width, 1 = Height")]
+    [Header("Match Width/Height : 0/1")]
     [Range(0f, 1f)]
     public float match = 1f;
 
     [Header("Base scale at reference resolution")]
     public float baseScale = 1f;
 
-    private SpriteRenderer sr;
-
-    void Awake()
+    private void Start()
     {
-        sr = GetComponent<SpriteRenderer>();
-    }
-
-    void Update()
-    {
-        if (sr == null || sr.sprite == null)
-            return;
-
         float screenW = Screen.width;
         float screenH = Screen.height;
 

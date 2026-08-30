@@ -1,25 +1,23 @@
 using UnityEngine;
 
-[RequireComponent(typeof(LineRenderer))]
-public class StringSway : MonoBehaviour
+public class MaypoleManager : MonoBehaviour
 {
+
     [Header("Ribbon Shape")]
-    [SerializeField] private float ribbonLength = 3f;
-
-    [SerializeField, Range(4, 40)] private int segmentCount = 16;
-
+    [SerializeField] private float ribbonLength;
+    [SerializeField] private int segmentCount;
 
     [Header("Breeze")]
-    [SerializeField] private float maxSwayDistance = 0.6f;
-    [SerializeField] private float swaySmoothing = 1.5f;
+    [SerializeField] private float maxSwayDistance;
+    [SerializeField] private float swaySmoothing;
 
     [Header("Breeze Timing")]
-    [SerializeField] private float minIdleTime = 2f;
-    [SerializeField] private float maxIdleTime = 7f;
-    [SerializeField] private float minBreezeDuration = 0.8f;
-    [SerializeField] private float maxBreezeDuration = 2.5f;
+    [SerializeField] private float minIdleTime;
+    [SerializeField] private float maxIdleTime;
+    [SerializeField] private float minBreezeDuration;
+    [SerializeField] private float maxBreezeDuration;
 
-    private LineRenderer lr;
+    private LineRenderer lineRenderer;
     private float currentOffset = 0f;
     private float targetOffset = 0f;
     private float offsetVelocity = 0f;
@@ -28,10 +26,9 @@ public class StringSway : MonoBehaviour
 
     private void Awake()
     {
-        lr = GetComponent<LineRenderer>();
-        lr.positionCount = segmentCount;
-        lr.useWorldSpace = true;
-
+        lineRenderer = GetComponent<LineRenderer>();
+        lineRenderer.positionCount = segmentCount;
+        lineRenderer.useWorldSpace = true;
         ScheduleIdle();
     }
 
@@ -47,6 +44,7 @@ public class StringSway : MonoBehaviour
                 breezing = false;
                 ScheduleIdle();
             }
+
             else
             {
                 float breezeDuration = Random.Range(minBreezeDuration, maxBreezeDuration);
@@ -58,7 +56,6 @@ public class StringSway : MonoBehaviour
         }
 
         currentOffset = Mathf.SmoothDamp(currentOffset, targetOffset, ref offsetVelocity, swaySmoothing);
-
         DrawRibbon();
     }
 
@@ -74,15 +71,12 @@ public class StringSway : MonoBehaviour
         for (int i = 0; i < segmentCount; i++)
         {
             float t = (float)i / (segmentCount - 1);
-
             float bow = t * t;
-
             float x = anchor.x + currentOffset * bow;
             float y = anchor.y - t * ribbonLength;
-
-            lr.SetPosition(i, new Vector3(x, y, anchor.z));
+            lineRenderer.SetPosition(i, new Vector3(x, y, anchor.z));
         }
 
-        lr.SetPosition(0, anchor);
+        lineRenderer.SetPosition(0, anchor);
     }
 }

@@ -3,49 +3,32 @@ using UnityEngine;
 
 public class EggScript : MonoBehaviour
 {
-    #region Serialized Fields
     [Header("Lifecycle Settings")]
-    [SerializeField] private float stayDuration = 3f;
-    [SerializeField] private float fadeDuration = 1.5f;
-    #endregion
+    [SerializeField] private float stayDuration;
+    [SerializeField] private float fadeDuration;
 
-    #region Private Fields
     private SpriteRenderer spriteRenderer;
-    #endregion
 
-    #region Unity Lifecycle
-    private void Start()
+    private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
-
-        if (spriteRenderer == null)
-        {
-            Debug.LogWarning("EggScript: No SpriteRenderer found on this GameObject.");
-        }
-
+    }
+    private void Start()
+    {
         StartCoroutine(EggLifecycle());
     }
 
-    #endregion
-
-    #region Public Methods
     public void SetSortingOrder(int sortingLayerID, int orderInLayer)
     {
-        SpriteRenderer sr = GetComponent<SpriteRenderer>();
-        if (sr != null)
-        {
-            sr.sortingLayerID = sortingLayerID;
-            sr.sortingOrder = orderInLayer;
-        }
+            spriteRenderer.sortingLayerID = sortingLayerID;
+            spriteRenderer.sortingOrder = orderInLayer;
     }
-    #endregion
 
-    #region Lifecycle Coroutine
     private IEnumerator EggLifecycle()
     {
         yield return new WaitForSeconds(stayDuration);
 
-        if (spriteRenderer != null && fadeDuration > 0f)
+        if (fadeDuration > 0f)
         {
             float elapsed = 0f;
             Color originalColor = spriteRenderer.color;
@@ -61,5 +44,4 @@ public class EggScript : MonoBehaviour
 
         Destroy(gameObject);
     }
-    #endregion
 }

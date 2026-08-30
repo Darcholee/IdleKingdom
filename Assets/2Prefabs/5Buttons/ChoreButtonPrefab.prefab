@@ -1516,7 +1516,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SwipeDeleteHandler
   autoRepeatInitialDelay: 1
   autoRepeatSubsequentDelay: 1
-  scrollSmoothTime: 0.1
 --- !u!82 &3439979812712959920
 AudioSource:
   m_ObjectHideFlags: 0
@@ -1701,6 +1700,7 @@ GameObject:
   - component: {fileID: 1684167732824500060}
   - component: {fileID: 6717952270590202576}
   - component: {fileID: 2653864628465983107}
+  - component: {fileID: -5295553409687548911}
   - component: {fileID: 6574203726763677016}
   - component: {fileID: 3966819283599529002}
   - component: {fileID: 5516211800891607200}
@@ -1761,6 +1761,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -1783,6 +1784,26 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &-5295553409687548911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8241239062011235466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
 --- !u!114 &6574203726763677016
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2050,6 +2071,8 @@ MonoBehaviour:
   holdSound: {fileID: 8300000, guid: f3f7363587184694085c35518e8e1389, type: 3}
   swipeSound: {fileID: 8300000, guid: 4c86cff7d996e79439aea585cd8b9f93, type: 3}
   capReachedSound: {fileID: 8300000, guid: 2a7e4f7e1bcadcb4fa63cdee586d1a83, type: 3}
+  minAudioGap: 1
+  maxAudioGap: 2
   holdDuration: 0.2
   deleteThreshold: 160
   dragResistance: 0.4

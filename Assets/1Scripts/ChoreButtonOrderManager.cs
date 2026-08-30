@@ -33,16 +33,11 @@ public class ChoreButtonOrderManager : MonoBehaviour
 
     private IEnumerator DelayedStart()
     {
-        // Wait until GameManager signals that essential objects are ready
         while (GameManager.Instance == null || !GameManager.EssentialLoadComplete)
         {
             yield return null;
         }
-
-        // Wait one more frame to avoid a massive spike
         yield return null;
-
-        // Now load and instantiate all chore buttons
         yield return LoadAndInstantiateButtonsAsync();
         RefreshOrder();
     }
@@ -74,36 +69,12 @@ public class ChoreButtonOrderManager : MonoBehaviour
         unitButtons.Remove(button);
         PrefsManager.DeleteUnitButtonData(button.Id);
 
-        // Remove ID from the master list
         List<string> ids = PrefsManager.LoadButtonIDs();
         ids.Remove(button.Id);
         PrefsManager.SaveButtonIDs(ids);
 
         NotifyEditingStopped(button);
         RefreshOrder();
-    }
-
-    /// <summary>
-    /// Called by a ChoreButtonManager when it enters edit mode. Closes edit mode on
-    /// whichever other button was previously being edited, so only one is ever editable.
-    /// </summary>
-    public void NotifyEditingStarted(ChoreButtonManager button)
-    {
-        if (button == null) return;
-
-        if (currentlyEditingButton != null && currentlyEditingButton != button)
-            currentlyEditingButton.CloseEditingExternally();
-
-        currentlyEditingButton = button;
-    }
-
-    /// <summary>
-    /// Called by a ChoreButtonManager when it exits edit mode (manually or via deletion).
-    /// </summary>
-    public void NotifyEditingStopped(ChoreButtonManager button)
-    {
-        if (currentlyEditingButton == button)
-            currentlyEditingButton = null;
     }
 
     public bool MoveButton(ChoreButtonManager button, int direction)
@@ -117,6 +88,15 @@ public class ChoreButtonOrderManager : MonoBehaviour
         ChoreButtonManager targetButton = unitButtons[newIndex];
         unitButtons[newIndex] = button;
         unitButtons[currentIndex] = targetButton;
+
+        List<string> ids = PrefsManager.LoadButtonIDs();
+        if (ids.Count == unitButtons.Count)
+        {
+            string tempId = ids[currentIndex];
+            ids[currentIndex] = ids[newIndex];
+            ids[newIndex] = tempId;
+            PrefsManager.SaveButtonIDs(ids);
+        }
 
         var buttonData = PrefsManager.LoadUnitButtonData(button.Id);
         var targetData = PrefsManager.LoadUnitButtonData(targetButton.Id);
@@ -134,6 +114,20 @@ public class ChoreButtonOrderManager : MonoBehaviour
         return true;
     }
 
+    public void NotifyEditingStarted(ChoreButtonManager button)
+    {
+        if (button == null) return;
+        if (currentlyEditingButton != null && currentlyEditingButton != button)
+            currentlyEditingButton.CloseEditingExternally();
+        currentlyEditingButton = button;
+    }
+
+    public void NotifyEditingStopped(ChoreButtonManager button)
+    {
+        if (currentlyEditingButton == button)
+            currentlyEditingButton = null;
+    }
+
     public IEnumerator SmoothSwapButtons(ChoreButtonManager button1, ChoreButtonManager button2)
     {
         if (button1 != null && button2 != null)
@@ -141,10 +135,6 @@ public class ChoreButtonOrderManager : MonoBehaviour
         yield return null;
     }
 
-    /// <summary>
-    /// Destroys all managed chore button GameObjects and clears the internal tracking list.
-    /// Call this before a full prefs reset so live scene objects are removed along with their saved data.
-    /// </summary>
     public void ClearAllButtons()
     {
         foreach (var button in unitButtons)
@@ -188,7 +178,7 @@ public class ChoreButtonOrderManager : MonoBehaviour
         RefreshOrder();
 
         if (parallaxManager == null)
-            parallaxManager = FindFirstObjectByType<ParallaxBackgroundManager>();
+            parallaxManager = FindAnyObjectByType<ParallaxBackgroundManager>(); // <-- FIX: replaced FindFirstObjectByType
         parallaxManager?.RecalculateParallaxPositions();
     }
 

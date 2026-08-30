@@ -19,8 +19,10 @@ public class GameManager : MonoBehaviour
     public bool IsSpawningUnits => isSpawning;
     #endregion
 
+    // --- NEW: Debug flag to force evening state ---
+    public static bool DebugForceEvening = false;
+
     #region Serialized Fields
-    // In the serialized fields section (around line 40):
     [Header("Enemy Settings")]
     [SerializeField] private GameObject[] enemyPrefabs;
     [SerializeField] private Transform morningSpawnStart;
@@ -33,7 +35,10 @@ public class GameManager : MonoBehaviour
     [Header("Time Settings")]
     [Range(0, 23)][SerializeField] private int morningHour = 6;
     [Range(0, 23)][SerializeField] private int afternoonHour = 12;
-    [Range(0, 22)][SerializeField] private int defaultTargetHour = 18;
+    [Range(0, 22)]
+#pragma warning disable 0414
+    [SerializeField] private int defaultTargetHour = 18;
+#pragma warning restore 0414
     private int currentTargetHour;
     private bool isRefreshingEnemy = false;
     private bool isSpawningEnemy = false;
@@ -137,7 +142,6 @@ public class GameManager : MonoBehaviour
     private int activeUIPanelCount = 0;
     private AudioClip currentUIMusicClip = null;
 
-    // NEW: Auto‑relocate enemy on time change
     private enum EnemyTimePeriod { None, Morning, Afternoon, Evening }
     private EnemyTimePeriod lastEnemyPeriod = EnemyTimePeriod.None;
     #endregion
@@ -173,7 +177,6 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         ProcessGameUpdates();
-        // NEW: Check if enemy needs to move because time of day changed
         CheckEnemyTimeOfDayChange();
     }
     #endregion
@@ -183,8 +186,6 @@ public class GameManager : MonoBehaviour
     {
         if (battleActive) return;
         hour = Mathf.Clamp(hour, 5, 22);
-
-        // ★ Do nothing if the hour hasn't changed
         if (currentTargetHour == hour) return;
 
         currentTargetHour = hour;
@@ -205,24 +206,17 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator StartupSequence()
     {
-        // Wait for the heavy initialisation to finish
-        // (unit spawning, enemy spawning, and any in-progress enemy refresh)
         while (isSpawning || isSpawningEnemy || isRefreshingEnemy)
         {
             yield return null;
         }
-
-        // One extra frame to ensure all objects are fully initialised
         yield return null;
-
-        // Signal to all secondary systems that they can now load
         EssentialLoadComplete = true;
         Debug.Log("[GameManager] Essential content loaded. Secondary systems may now start.");
     }
 
     private IEnumerator RefreshEnemyStateCoroutine()
     {
-        // ✅ Set the flag BEFORE the first yield so no other path can sneak in
         isRefreshingEnemy = true;
 
         string today = GetTodayString(DateTime.Now);
@@ -241,7 +235,6 @@ public class GameManager : MonoBehaviour
             enemyWalkCoroutine = null;
         }
 
-        // ✅ Wait for any in-progress SpawnEnemy coroutine to finish before sweeping
         while (isSpawningEnemy)
             yield return null;
 
@@ -257,9 +250,7 @@ public class GameManager : MonoBehaviour
         }
 
         yield return null;
-
         yield return StartCoroutine(SpawnEnemyCoroutine(force: true));
-
         isRefreshingEnemy = false;
     }
 
@@ -280,7 +271,7 @@ public class GameManager : MonoBehaviour
 
         if (force && spawnPoint == null)
         {
-            spawnPoint = eveningSpawnPoint ?? afternoonSpawnStart ?? morningSpawnStart; // CHANGED
+            spawnPoint = eveningSpawnPoint ?? afternoonSpawnStart ?? morningSpawnStart;
             if (spawnPoint == null)
             {
                 Debug.LogWarning("SpawnEnemyCoroutine: No spawn point assigned. Creating temporary at (0,0).");
@@ -304,7 +295,7 @@ public class GameManager : MonoBehaviour
     }
     #endregion
 
-    #region Initialization (rest unchanged)
+    #region Initialization
     private void InitializeApplicationSettings()
     {
         Application.targetFrameRate = 90;
@@ -319,7 +310,6 @@ public class GameManager : MonoBehaviour
             return;
         }
         Instance = this;
-        DontDestroyOnLoad(gameObject);
     }
 
     private void InitializeGameSystems()
@@ -397,11 +387,6 @@ public class GameManager : MonoBehaviour
         return unit != null ? unit.GetMaxHealth() : 10;
     }
 
-    /// <summary>
-    /// Re-writes the original prefab stats (health, attack, cooldown) back to
-    /// PlayerPrefs. Called after a full prefs reset so units return to their
-    /// pre-upgrade Inspector values instead of falling back to the hardcoded 1.
-    /// </summary>
     public void RestoreDefaultUnitStats()
     {
         PrefsManager.SaveSpearerAttack(GetPrefabAttackDamage(spearerPrefab));
@@ -475,7 +460,7 @@ public class GameManager : MonoBehaviour
     }
     #endregion
 
-    #region Game Updates (unchanged)
+    #region Game Updates
     private void ProcessGameUpdates()
     {
         CheckForMidnightReset();
@@ -513,20 +498,15 @@ public class GameManager : MonoBehaviour
         string today = GetTodayString(DateTime.Now);
         string lastBattleDate = PrefsManager.LoadCountdownCompletedDate();
 
-        // If the last recorded battle date is not today → we've crossed midnight since the last battle.
         if (!string.IsNullOrEmpty(lastBattleDate) && lastBattleDate != today)
         {
             ResetForNewDay();
-            // Also clear the battle completed flag (already done inside ResetForNewDay, but be explicit)
             PrefsManager.SaveBattleCompleted(false);
             PrefsManager.SavePostBattleResetDone(false);
 
-            // Refresh UI and units
             LoadUnitCounts();
             UpdateUnitScoreUI();
             StartCoroutine(SpawnAllUnitsAsync());
-
-            // Force respawn the enemy for the new day
             RefreshEnemyState();
         }
     }
@@ -546,8 +526,6 @@ public class GameManager : MonoBehaviour
             LoadUnitCounts();
             UpdateUnitScoreUI();
             StartCoroutine(SpawnAllUnitsAsync());
-
-            // Only refresh enemy if there was an existing saved date (i.e., not a brand new install)
             RefreshEnemyState();
         }
     }
@@ -556,8 +534,12 @@ public class GameManager : MonoBehaviour
     public float GetAfternoonTime() => afternoonHour;
     public float GetNightTime() => 23.99f;
 
+    // --- MODIFIED: GetCurrentSpawnPoint now respects debug evening flag ---
     private Transform GetCurrentSpawnPoint()
     {
+        if (DebugForceEvening)
+            return eveningSpawnPoint ?? afternoonSpawnStart;
+
         if (IsDebugMode())
             return eveningSpawnPoint ?? afternoonSpawnStart;
 
@@ -573,17 +555,19 @@ public class GameManager : MonoBehaviour
         if (currentTime < morningTime)
             return null;
         else if (currentTime >= morningTime && currentTime < afternoonTime)
-            return morningSpawnStart ?? afternoonSpawnStart;   // CHANGED
+            return morningSpawnStart ?? afternoonSpawnStart;
         else if (currentTime >= afternoonTime && currentTime < targetTimeOfDay)
-            return afternoonSpawnStart ?? eveningSpawnPoint;   // CHANGED
+            return afternoonSpawnStart ?? eveningSpawnPoint;
         else if (isInBattleWindow && !battleAlreadyOccurred)
-            return eveningSpawnPoint ?? afternoonSpawnStart;   // CHANGED
+            return eveningSpawnPoint ?? afternoonSpawnStart;
         else
             return null;
     }
 
+    // --- MODIFIED: IsEventTimeActive now respects debug evening flag ---
     private bool IsEventTimeActive(DateTime now)
     {
+        if (DebugForceEvening) return true;
         float currentTime = now.Hour + (now.Minute / 60f);
         float targetTimeOfDay = GetEventTime();
         return currentTime >= targetTimeOfDay && currentTime < 24f;
@@ -593,7 +577,6 @@ public class GameManager : MonoBehaviour
 
     private string GetTodayString(DateTime date) => date.ToString("yyyy-MM-dd");
 
-    // NEW: Determines which time period the enemy should be in (for auto‑relocation)
     private EnemyTimePeriod GetCurrentEnemyPeriod()
     {
         if (IsDebugMode())
@@ -614,10 +597,8 @@ public class GameManager : MonoBehaviour
             return EnemyTimePeriod.Evening;
     }
 
-    // NEW: Called every Update to relocate enemy when time period changes
     private void CheckEnemyTimeOfDayChange()
     {
-        // Do nothing if battle is active or today's battle already completed
         if (battleActive) return;
         string today = GetTodayString(DateTime.Now);
         bool battleCompletedToday = PrefsManager.LoadBattleCompleted() &&
@@ -627,7 +608,6 @@ public class GameManager : MonoBehaviour
         EnemyTimePeriod currentPeriod = GetCurrentEnemyPeriod();
         if (currentPeriod == lastEnemyPeriod) return;
 
-        // Period changed → refresh enemy position
         lastEnemyPeriod = currentPeriod;
         RefreshEnemyState();
     }
@@ -667,7 +647,7 @@ public class GameManager : MonoBehaviour
     #endregion
 
     #region Manager Initialization
-    private void InitializeManagers() => parallaxManager = FindFirstObjectByType<ParallaxBackgroundManager>();
+    private void InitializeManagers() => parallaxManager = FindAnyObjectByType<ParallaxBackgroundManager>();
 
     private void InitializeButtons()
     {
@@ -798,12 +778,9 @@ public class GameManager : MonoBehaviour
         isSpawning = false;
     }
 
-    [SerializeField] private float minUnitSpawnSpacing = 0.6f; // min distance kept between units spawned in the same zone
-    [SerializeField] private int maxSpawnPositionAttempts = 12; // tries before falling back to the least-crowded candidate
+    [SerializeField] private float minUnitSpawnSpacing = 0.6f;
+    [SerializeField] private int maxSpawnPositionAttempts = 12;
 
-    // Each unit "slot" (index within its type) keeps the position it was first given for the
-    // day, loaded from/saved to PlayerPrefs, so units don't jump around on respawn or app
-    // relaunch. PrefsManager.ResetUnits() clears these after each battle so tomorrow is fresh.
     private IEnumerator SpawnUnitsAsync(GameObject prefab, Transform zone, int count,
         Func<List<Vector3>> loadPositions, Action<List<Vector3>> savePositions)
     {
@@ -812,11 +789,6 @@ public class GameManager : MonoBehaviour
         int batchSize = 20;
         int spawnedInBatch = 0;
 
-        // Saved positions are stored LOCAL to the zone, not world space. The zone can move
-        // (parallax scroll resets on relaunch, resolution-driven rescaling, etc.) between the
-        // moment a slot was saved and the moment it's reused, so we always re-derive the
-        // current world position from the zone's live transform rather than trusting a cached
-        // world Vector3.
         List<Vector3> savedLocalPositions = loadPositions();
         List<Vector3> usedWorldPositions = new List<Vector3>();
         foreach (Vector3 localPos in savedLocalPositions)
@@ -902,10 +874,6 @@ public class GameManager : MonoBehaviour
         return new Vector3(x, y, 0f);
     }
 
-    // Picks a random point in the box, retrying a few times to keep it at
-    // least minUnitSpawnSpacing away from already-placed units in this zone.
-    // If it can't find a clear spot in time, it just uses the least-crowded
-    // candidate it found so units still spread out instead of clumping.
     private Vector3 GetSpacedRandomPositionInBox(Transform zone, BoxCollider2D box, List<Vector3> usedPositions)
     {
         Vector3 bestPos = GetRandomPositionInBox(zone, box);
@@ -954,7 +922,7 @@ public class GameManager : MonoBehaviour
 
     private void ResetUnitsAfterBattle()
     {
-        PrefsManager.ResetUnits(); // clears counts AND today's saved unit/battlefield-sprite positions
+        PrefsManager.ResetUnits();
         PrefsManager.SavePostBattleResetDone(true);
 
         LoadUnitCounts();
@@ -999,7 +967,7 @@ public class GameManager : MonoBehaviour
     {
         if (parallaxManager != null)
         {
-            TownManager townManager = FindFirstObjectByType<TownManager>();
+            TownManager townManager = FindAnyObjectByType<TownManager>();
             if (townManager != null)
             {
                 AudioClip battleLoopClip = townManager.GetBattleAudioClip();
@@ -1129,10 +1097,10 @@ public class GameManager : MonoBehaviour
 
         ResetUnitsAfterBattle();
 
-        TownManager townManager = FindFirstObjectByType<TownManager>();
+        TownManager townManager = FindAnyObjectByType<TownManager>();
         townManager?.TriggerOutcomeAnimals();
 
-        BattlefieldController battlefieldController = FindFirstObjectByType<BattlefieldController>();
+        BattlefieldController battlefieldController = FindAnyObjectByType<BattlefieldController>();
         battlefieldController?.OnPostBattleAnimalsSpawned();
 
         SetUIButtonsActive(true);
@@ -1160,8 +1128,10 @@ public class GameManager : MonoBehaviour
         PrefsManager.SaveBattleCompleted(false);
         PrefsManager.SavePostBattleResetDone(false);
         SetParallaxState(false);
+        PrefsManager.SaveConsecutiveMissedBattles(0);
     }
 
+    // --- MODIFIED: CanBattle now respects debug evening flag indirectly via IsEventTimeActive ---
     private bool CanBattle()
     {
         if (IsDebugBattleMode()) return PrefsManager.GetTotalSoldierCount() > 0;
@@ -1240,8 +1210,15 @@ public class GameManager : MonoBehaviour
         ScheduleBattleNotification();
     }
 
+    // --- MODIFIED: UpdateDisplay now shows "enemy ready" when debug evening is active ---
     private void UpdateDisplay()
     {
+        if (DebugForceEvening && !battleActive)
+        {
+            SetCountdownText(enemyReadyText);
+            return;
+        }
+
         if (IsDebugBattleMode())
         {
             SetCountdownText(enemyReadyText);
@@ -1280,12 +1257,10 @@ public class GameManager : MonoBehaviour
             PrefsManager.SaveCountdownCompletedDate(today);
             PrefsManager.SaveBattleTriggered(false);
 
-            // Only spawn if no refresh/spawn is already underway
             if (!isRefreshingEnemy && !isSpawningEnemy)
                 SpawnEnemy(true);
         }
 
-        // Safety respawn — already has the guard, but also ensure no refresh is running
         if (GetEnemyCount() == 0 && !PrefsManager.LoadBattleTriggered()
             && !isRefreshingEnemy && !isSpawningEnemy)
         {
@@ -1302,7 +1277,6 @@ public class GameManager : MonoBehaviour
     #region Enemy Management
     private void SpawnEnemy(bool force = false)
     {
-        // ✅ Block if refresh OR an async spawn is already running
         if (isRefreshingEnemy || isSpawningEnemy) return;
 
         if (GetEnemyCount() > 0) return;
@@ -1324,10 +1298,10 @@ public class GameManager : MonoBehaviour
         {
             if (eveningSpawnPoint != null)
                 spawnPoint = eveningSpawnPoint;
-            else if (afternoonSpawnStart != null)    // CHANGED
-                spawnPoint = afternoonSpawnStart;    // CHANGED
-            else if (morningSpawnStart != null)      // CHANGED
-                spawnPoint = morningSpawnStart;      // CHANGED
+            else if (afternoonSpawnStart != null)
+                spawnPoint = afternoonSpawnStart;
+            else if (morningSpawnStart != null)
+                spawnPoint = morningSpawnStart;
             else
             {
                 Debug.LogWarning("SpawnEnemy: No spawn point assigned in inspector. Creating a temporary spawn point at (0,0).");
@@ -1368,7 +1342,7 @@ public class GameManager : MonoBehaviour
 
             Transform fallback = GetCurrentSpawnPoint();
             if (fallback == null)
-                fallback = eveningSpawnPoint ?? afternoonSpawnStart ?? morningSpawnStart; // CHANGED
+                fallback = eveningSpawnPoint ?? afternoonSpawnStart ?? morningSpawnStart;
 
             if (fallback == null)
             {
@@ -1417,22 +1391,19 @@ public class GameManager : MonoBehaviour
         isSpawningEnemy = false;
     }
 
-    // ADD: Determines which end transform corresponds to the spawn start the enemy was placed at
     private Transform GetWalkEndPoint(Transform spawnStart)
     {
         if (spawnStart == morningSpawnStart)
             return morningSpawnEnd;
         if (spawnStart == afternoonSpawnStart)
             return afternoonSpawnEnd;
-        return null; // evening has no walk — it stays put until battle
+        return null;
     }
 
-    // ADD: Slowly moves the enemy from its spawn start toward its period's end point,
-    // taking the full remaining time in that period so it arrives exactly at the transition.
     private void StartEnemyWalkToEnd(GameObject enemy, Transform spawnStart)
     {
         Transform endPoint = GetWalkEndPoint(spawnStart);
-        if (endPoint == null) return; // evening or unrecognised — no walk needed
+        if (endPoint == null) return;
 
         if (enemyWalkCoroutine != null)
             StopCoroutine(enemyWalkCoroutine);
@@ -1540,7 +1511,40 @@ public class GameManager : MonoBehaviour
     #region Day Reset
     private void ResetForNewDay()
     {
-        PrefsManager.ResetUnits(); // clears counts AND today's saved unit/battlefield-sprite positions
+        string savedDate = PrefsManager.LoadCountdownCompletedDate();
+        bool battleTriggered = PrefsManager.LoadBattleTriggered();
+        bool battleCompleted = PrefsManager.LoadBattleCompleted();
+
+        if (!string.IsNullOrEmpty(savedDate) && !battleTriggered && !battleCompleted)
+        {
+            if (DateTime.TryParseExact(savedDate, "yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out DateTime savedDt))
+            {
+                DateTime todayDt = DateTime.Now.Date;
+                int daysDiff = (todayDt - savedDt).Days;
+
+                if (daysDiff > 0)
+                {
+                    int missedCount = PrefsManager.LoadConsecutiveMissedBattles() + daysDiff;
+
+                    while (missedCount >= 4)
+                    {
+                        float currentMult = PrefsManager.LoadDifficultyMultiplier();
+                        if (currentMult > 1f)
+                        {
+                            float newMult = Mathf.Max(1f, currentMult - scalingStep);
+                            PrefsManager.SaveDifficultyMultiplier(newMult);
+                            Debug.Log($"[GameManager] Boss scaling reduced to {newMult:F2} due to 4 missed battles.");
+                        }
+                        missedCount -= 4;
+                    }
+                    PrefsManager.SaveConsecutiveMissedBattles(missedCount);
+                }
+            }
+        }
+
+        PrefsManager.ResetUnits();
         PrefsManager.SaveCountdownCompletedDate("");
         PrefsManager.SaveBattleTriggered(false);
         PrefsManager.SaveBattleCompleted(false);
@@ -1792,4 +1796,33 @@ public class GameManager : MonoBehaviour
     #region Parallax Management
     private void SetParallaxState(bool active) => parallaxManager?.SetParallaxActive(active);
     #endregion
+
+    public void SetupDebugEvening()
+    {
+        DebugForceEvening = true;
+        string today = DateTime.Now.ToString("yyyy-MM-dd");
+
+        PrefsManager.SaveCountdownCompletedDate(today);
+        PrefsManager.SaveBattleTriggered(false);
+        PrefsManager.SaveBattleCompleted(false);
+        PrefsManager.SavePostBattleResetDone(false);
+
+        RespawnUnits();
+        SpawnEnemy(true);
+
+        if (DailyWrapup.Instance != null)
+            DailyWrapup.Instance.ForceCloseAndReset();
+
+        battleActive = false;
+
+        BattlefieldController bf = FindAnyObjectByType<BattlefieldController>();
+        if (bf != null)
+            bf.ResetForNewDay();
+
+        TownManager townManager = FindAnyObjectByType<TownManager>();
+        if (townManager != null)
+            townManager.ResetForDebugEvening();
+
+        Debug.Log("[GameManager] Debug evening setup complete. Battle ready.");
+    }
 }

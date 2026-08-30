@@ -91,7 +91,8 @@ public class RewardButtonInstantiator : MonoBehaviour
 
     private void RegisterWithOrderManager(RewardButtonManager rewardManager)
     {
-        RewardButtonOrderManager orderManager = Object.FindFirstObjectByType<RewardButtonOrderManager>();
+        // --- FIX: Replace FindFirstObjectByType with FindAnyObjectByType ---
+        RewardButtonOrderManager orderManager = Object.FindAnyObjectByType<RewardButtonOrderManager>();
         if (orderManager != null)
             orderManager.RegisterNewButton(rewardManager);
         else

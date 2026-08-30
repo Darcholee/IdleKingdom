@@ -67,6 +67,7 @@ public class DailyWrapup : MonoBehaviour
     private bool battleResultReceived = false;
     private bool isVictory = false;
     private AudioSource audioSource;
+    private bool isClosing = false;
     #endregion
 
     #region Constants
@@ -79,17 +80,12 @@ public class DailyWrapup : MonoBehaviour
     {
         Instance = this;
         audioSource = GetComponent<AudioSource>() ?? gameObject.AddComponent<AudioSource>();
-        // Load counts in Awake so they are available before any other MonoBehaviour's
-        // Start() runs (e.g. ChoreButtonOrderManager instantiating buttons that call
-        // Initialize → RegisterChore → RefreshProgressSprite).
         LoadCountsFromPrefs();
     }
 
     private void Start()
     {
         InitWrapupPanel();
-        // Counts are already loaded in Awake. Refresh all sprites now that the
-        // buttons have been instantiated and the UI is fully set up.
         StartCoroutine(RefreshProgressSpritesAsync());
         if (closeButton != null)
         {
@@ -119,8 +115,6 @@ public class DailyWrapup : MonoBehaviour
         pressCounts[choreId]++;
 
         SaveCountsToPrefs();
-        // Refresh only the affected button if possible, but we don't have reference here.
-        // The button itself will refresh its sprite when it calls RecordPress.
     }
 
     public void ForceSpawnSummary()
@@ -160,12 +154,8 @@ public class DailyWrapup : MonoBehaviour
     {
         if (string.IsNullOrEmpty(choreId)) return;
 
-        // Remove from the live set so it no longer tracks future presses
         allRegisteredChores.Remove(choreId);
 
-        // If it was pressed at least once today, keep its count and label
-        // in pressCounts/choreLabels so the wrapup can still show it.
-        // Only fully remove it if it was never pressed.
         bool wasPressed = pressCounts.TryGetValue(choreId, out int count) && count > 0;
         if (!wasPressed)
         {
@@ -185,7 +175,9 @@ public class DailyWrapup : MonoBehaviour
         battleResultReceived = false;
         CancelInvoke(nameof(CheckForBattleOutcome));
         InvokeRepeating(nameof(CheckForBattleOutcome), 1f, pollInterval);
-        // Refresh all buttons asynchronously
+
+        TownieDialogManager.ResetDialogStates();
+
         StartCoroutine(RefreshProgressSpritesAsync());
     }
 
@@ -194,10 +186,42 @@ public class DailyWrapup : MonoBehaviour
         audioSource?.PlayOneShot(buttonClickSound);
     }
 
-    // Called by individual buttons when their progress changes
     public void RefreshProgressForButton(ChoreButtonManager button)
     {
         button?.RefreshProgressSprite();
+    }
+
+    // --- NEW: Force close and reset for debug ---
+    public void ForceCloseAndReset()
+    {
+        if (pulseCoroutine != null)
+        {
+            StopCoroutine(pulseCoroutine);
+            pulseCoroutine = null;
+        }
+        if (animationCoroutine != null)
+        {
+            StopCoroutine(animationCoroutine);
+            animationCoroutine = null;
+        }
+
+        if (animationContainer != null)
+            animationContainer.gameObject.SetActive(false);
+
+        summarySpawned = false;
+        battleResultReceived = false;
+        isClosing = false;
+
+        if (closeButton != null)
+        {
+            closeButton.interactable = true;
+            closeButton.transform.localScale = Vector3.one;
+        }
+
+        if (canvasGroup != null)
+            canvasGroup.alpha = 1f;
+
+        Debug.Log("[DailyWrapup] Force closed and reset for debug.");
     }
     #endregion
 
@@ -261,7 +285,6 @@ public class DailyWrapup : MonoBehaviour
         List<string> orderedIds = PrefsManager.LoadButtonIDs();
         bool anySpawned = false;
 
-        // Show buttons that still exist, in order
         foreach (string id in orderedIds)
         {
             if (!pressCounts.TryGetValue(id, out int count)) count = 0;
@@ -272,19 +295,13 @@ public class DailyWrapup : MonoBehaviour
             anySpawned = true;
         }
 
-        // Show deleted-but-pressed buttons.
-        // These are in pressCounts but absent from both orderedIds (live button list) and
-        // allRegisteredChores (which only contains currently alive buttons after the fix in
-        // LoadCountsFromPrefs). This means buttons pressed then deleted before the wrapup
-        // — even across app restarts — will always appear here.
         foreach (var kvp in pressCounts)
         {
-            if (orderedIds.Contains(kvp.Key)) continue;          // still alive, shown above
-            if (allRegisteredChores.Contains(kvp.Key)) continue; // alive in-memory, shown above
+            if (orderedIds.Contains(kvp.Key)) continue;
+            if (allRegisteredChores.Contains(kvp.Key)) continue;
 
             if (!showZeroCounts && kvp.Value == 0) continue;
 
-            // Use saved label; fall back to a readable placeholder rather than a raw GUID.
             string label = choreLabels.TryGetValue(kvp.Key, out string t) && !string.IsNullOrEmpty(t)
                 ? t : "(deleted chore)";
             SpawnRow(label, kvp.Value);
@@ -356,6 +373,12 @@ public class DailyWrapup : MonoBehaviour
 
         canvasGroup.alpha = 1f;
 
+        if (closeButton != null)
+        {
+            closeButton.interactable = true;
+            isClosing = false;
+        }
+
         if (bannerImage != null)
         {
             bannerImage.sprite = isVictory ? victorySprite : defeatSprite;
@@ -407,13 +430,15 @@ public class DailyWrapup : MonoBehaviour
         choreLabels.Clear();
         allRegisteredChores.Clear();
         PrefsManager.ResetWrapupSession(date);
-        // Refresh all buttons asynchronously
+
+        TownieDialogManager.ResetDialogStates();
+
         StartCoroutine(RefreshProgressSpritesAsync());
     }
 
     private IEnumerator RefreshProgressSpritesAsync()
     {
-        var buttons = FindObjectsByType<ChoreButtonManager>(FindObjectsSortMode.None);
+        var buttons = FindObjectsByType<ChoreButtonManager>();
         int batchSize = 20;
         for (int i = 0; i < buttons.Length; i++)
         {
@@ -433,8 +458,6 @@ public class DailyWrapup : MonoBehaviour
                               DateTime.Now.ToString("yyyy-MM-dd"))
         };
 
-        // Save everything in pressCounts, not just allRegisteredChores,
-        // so deleted-but-pressed buttons survive app restarts.
         foreach (var kvp in pressCounts)
         {
             session.allChoreIds.Add(kvp.Key);
@@ -469,10 +492,6 @@ public class DailyWrapup : MonoBehaviour
             PlayerPrefs.Save();
         }
 
-        // Only buttons that still exist in the live button list belong in allRegisteredChores.
-        // Deleted buttons that were pressed must stay in pressCounts/choreLabels for the
-        // wrapup to show them, but they must NOT re-enter allRegisteredChores or SpawnSummary
-        // will treat them as alive and skip them in the deleted-chore pass.
         HashSet<string> liveButtonIds = new HashSet<string>(PrefsManager.LoadButtonIDs());
 
         for (int i = 0; i < session.allChoreIds.Count; i++)
@@ -485,7 +504,6 @@ public class DailyWrapup : MonoBehaviour
                                    ? session.choreLabels[i]
                                    : id;
 
-            // Only mark as registered (alive) if the button still exists in the scene.
             if (liveButtonIds.Contains(id))
                 allRegisteredChores.Add(id);
         }
@@ -535,6 +553,12 @@ public class DailyWrapup : MonoBehaviour
 
     private void CloseSummaryPanel()
     {
+        if (isClosing) return;
+        isClosing = true;
+
+        if (closeButton != null)
+            closeButton.interactable = false;
+
         StopPulse();
 
         if (animationContainer != null && animationContainer.gameObject.activeSelf)
@@ -543,6 +567,10 @@ public class DailyWrapup : MonoBehaviour
                 GameManager.Instance.SignalWrapupClosed();
 
             StartCoroutine(PlayPressSequence());
+        }
+        else
+        {
+            isClosing = false;
         }
     }
 
@@ -565,6 +593,8 @@ public class DailyWrapup : MonoBehaviour
             closeButtonImage.sprite = closeButtonPressedSprite;
 
         yield return StartCoroutine(FadeOutSummaryPanel());
+
+        isClosing = false;
     }
 
     private IEnumerator FadeOutSummaryPanel()

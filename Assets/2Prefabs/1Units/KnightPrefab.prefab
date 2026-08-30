@@ -39,7 +39,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2865488290234680848
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -86,7 +86,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 5459142138294331157, guid: 680c97e2ae9a4da488b72545a6b8cddc, type: 3}
+  m_Sprite: {fileID: -8633543038565855911, guid: 680c97e2ae9a4da488b72545a6b8cddc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -96,6 +96,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!95 &3904291483952660243
 Animator:
   serializedVersion: 7
@@ -252,8 +253,8 @@ BoxCollider2D:
   m_Offset: {x: 0.019497983, y: 0.26046032}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5714286, y: 0}
-    oldSize: {x: 0.46666667, y: 0.4888889}
+    pivot: {x: 0.375, y: -0.0952381}
+    oldSize: {x: 0.35555556, y: 0.46666667}
     newSize: {x: 0.31111112, y: 0.44444445}
     adaptiveTilingThreshold: 0.5
     drawMode: 0

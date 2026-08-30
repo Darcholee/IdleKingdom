@@ -97,7 +97,6 @@ public class EconomyManager : MonoBehaviour
             return;
         }
         Instance = this;
-        DontDestroyOnLoad(gameObject);
     }
     #endregion
 

@@ -18,6 +18,7 @@ public class TestManager : MonoBehaviour
     [SerializeField] private bool allowEnemyRespawn;
     [SerializeField] private bool resetPrefs;
     [SerializeField] private bool fPSCounter;
+    [SerializeField] private bool forceSpeech;
 
     [Header("Difficulty Debug")]
     [SerializeField] private bool resetEnemyScalingToOne;
@@ -33,6 +34,9 @@ public class TestManager : MonoBehaviour
     private float fps = 0.0f;
     private float updateInterval = 0.5f;
     private GUIStyle style;
+
+    // --- NEW: track previous state of allowEnemyRespawn ---
+    private bool previousAllowEnemyRespawn;
     #endregion
 
     #region Unity Lifecycle
@@ -44,6 +48,7 @@ public class TestManager : MonoBehaviour
     private void Start()
     {
         InitializeGUIStyle();
+        previousAllowEnemyRespawn = allowEnemyRespawn; // initialise
     }
 
     private void Update()
@@ -51,6 +56,20 @@ public class TestManager : MonoBehaviour
         HandlePreferenceReset();
         UpdateFPSCounter();
         HandleEconomyDebug();
+        HandleForceSpeech();
+
+        // --- NEW: detect toggle change for enemy respawn ---
+        if (allowEnemyRespawn && !previousAllowEnemyRespawn)
+        {
+            if (GameManager.Instance != null)
+                GameManager.Instance.SetupDebugEvening();
+        }
+        if (!allowEnemyRespawn && previousAllowEnemyRespawn)
+        {
+            GameManager.DebugForceEvening = false;
+            Debug.Log("[TestManager] Debug evening mode disabled.");
+        }
+        previousAllowEnemyRespawn = allowEnemyRespawn;
     }
     #endregion
 
@@ -63,7 +82,6 @@ public class TestManager : MonoBehaviour
             return;
         }
         Instance = this;
-        DontDestroyOnLoad(gameObject);
     }
     #endregion
 
@@ -98,16 +116,11 @@ public class TestManager : MonoBehaviour
 
     private void ResetAllPrefs()
     {
-        // Destroy live scene buttons BEFORE wiping prefs, otherwise the
-        // order managers will re-save their in-memory lists on the next interaction.
-        Object.FindFirstObjectByType<ChoreButtonOrderManager>()?.ClearAllButtons();
-        Object.FindFirstObjectByType<RewardButtonOrderManager>()?.ClearAllButtons();
+        Object.FindAnyObjectByType<ChoreButtonOrderManager>()?.ClearAllButtons();
+        Object.FindAnyObjectByType<RewardButtonOrderManager>()?.ClearAllButtons();
 
         PrefsManager.DeleteAllData();
 
-        // Re-write the original prefab stats immediately after the wipe so that
-        // Load* methods return real values (e.g. 10 HP / 5 ATK) rather than
-        // falling back to the hardcoded default of 1.
         GameManager.Instance?.RestoreDefaultUnitStats();
 
         EconomyManager.Instance?.ResetEconomy();
@@ -117,6 +130,15 @@ public class TestManager : MonoBehaviour
         BlacksmithPanelManager.Instance?.RefreshAllUnitStats();
 
         Debug.Log("Hard PlayerPrefs reset complete.");
+    }
+
+    private void HandleForceSpeech()
+    {
+        if (forceSpeech)
+        {
+            forceSpeech = false;
+            TownieDialogManager.TriggerRandomSpeech();
+        }
     }
     #endregion
 

@@ -24,6 +24,17 @@ public class TownManager : MonoBehaviour
         KingAndKing,
         QueenAndQueen
     }
+
+    // NEW: Named town locations for unique NPCs — rename these to your actual 5 spots
+    public enum TownLocation
+    {
+        None,
+        TownA,
+        TownB,
+        TownC,
+        TownD,
+        TownE,
+    }
     #endregion
 
     #region Serializable Classes
@@ -31,6 +42,10 @@ public class TownManager : MonoBehaviour
     public class BuildingData
     {
         public GameObject buildingObject;
+
+        [Header("NPC Spawn Location")]
+        [Tooltip("Which TownLocation this building represents (None if NPCs don't spawn here)")]
+        public TownLocation location = TownLocation.None;
 
         [Header("Time-Based Sprites")]
         public Sprite midnightSprite;
@@ -66,10 +81,17 @@ public class TownManager : MonoBehaviour
     }
 
     [System.Serializable]
-    public class NPCData
+    public class UniqueNPCData
     {
         public GameObject npcPrefab;
-        public List<SpawnPointCounts> spawnPointCounts = new List<SpawnPointCounts>();
+
+        [Header("Where this NPC is each time (None = not spawned)")]
+        public TownLocation nightLocation = TownLocation.None;
+        public TownLocation morningLocation = TownLocation.None;
+        public TownLocation afternoonLocation = TownLocation.None;
+        public TownLocation eveningLocation = TownLocation.None;
+        public TownLocation victoryLocation = TownLocation.None;
+        public TownLocation defeatLocation = TownLocation.None;
     }
 
     [System.Serializable]
@@ -77,6 +99,10 @@ public class TownManager : MonoBehaviour
     {
         public GameObject animalPrefab;
         public List<SpawnPointCounts> spawnPointCounts = new List<SpawnPointCounts>();
+
+        [Header("Battle Outcome Respawn Timing")]
+        [Tooltip("If true, this animal is reinstantiated immediately alongside the town NPCs after a battle. If false, it's reinstantiated after the delay (via TriggerOutcomeAnimals).")]
+        public bool spawnWithTownNPCs = false;
     }
 
     [System.Serializable]
@@ -92,7 +118,7 @@ public class TownManager : MonoBehaviour
     [SerializeField] private List<BuildingData> buildings = new List<BuildingData>();
 
     [Header("Town NPCs")]
-    [SerializeField] private List<NPCData> npcs = new List<NPCData>();
+    [SerializeField] private List<UniqueNPCData> npcs = new List<UniqueNPCData>();
 
     [Header("Field Animals")]
     [SerializeField] private List<AnimalData> animals = new List<AnimalData>();
@@ -207,6 +233,13 @@ public class TownManager : MonoBehaviour
         }
     }
 
+    public void ResetForDebugEvening()
+    {
+        hasProcessedBattleOutcome = false;
+        UpdateTimeOfDay();          // recalculates currentTimeOfDay from GetCurrentTimeOfDay()
+        ApplyTimeOfDay(currentTimeOfDay);
+    }
+
     private void HandleMidnightReset()
     {
         if (DateTime.Now.Hour == 0 && DateTime.Now.Minute == 0)
@@ -301,11 +334,7 @@ public class TownManager : MonoBehaviour
 
     private IEnumerator SpawnEverythingAsync(TimeOfDay time, bool playerWon)
     {
-        foreach (NPCData npc in npcs)
-        {
-            if (npc.npcPrefab == null) continue;
-            yield return SpawnPerPointAsync(npc.npcPrefab, npc.spawnPointCounts, spawnedNPCs, time, playerWon, "town");
-        }
+        yield return SpawnUniqueNPCsAsync(time, playerWon);
 
         if (time != TimeOfDay.BattleOutcome)
         {
@@ -315,6 +344,74 @@ public class TownManager : MonoBehaviour
                 yield return SpawnPerPointAsync(animal.animalPrefab, animal.spawnPointCounts, spawnedAnimals, time, playerWon, "field");
             }
         }
+        else
+        {
+            // Only animals flagged to appear with the town NPCs spawn now.
+            // The rest are spawned later via TriggerOutcomeAnimals, after the delay.
+            foreach (AnimalData animal in animals)
+            {
+                if (animal.animalPrefab == null || !animal.spawnWithTownNPCs) continue;
+                yield return SpawnPerPointAsync(animal.animalPrefab, animal.spawnPointCounts, spawnedAnimals, time, playerWon, "field");
+            }
+        }
+    }
+
+    private IEnumerator SpawnUniqueNPCsAsync(TimeOfDay time, bool playerWon)
+    {
+        HashSet<BoxCollider2D> touchedPoints = new HashSet<BoxCollider2D>();
+        int spawnedThisFrame = 0;
+
+        foreach (UniqueNPCData npc in npcs)
+        {
+            if (npc.npcPrefab == null) continue;
+
+            TownLocation location = GetLocationForTime(npc, time, playerWon);
+            if (location == TownLocation.None) continue;
+
+            BoxCollider2D spawnPoint = GetSpawnPointForLocation(location);
+            if (spawnPoint == null)
+            {
+                Debug.LogWarning($"TownManager: '{npc.npcPrefab.name}' wants location '{location}' but no building is tagged with it.");
+                continue;
+            }
+
+            SpawnAt(npc.npcPrefab, spawnPoint, spawnedNPCs, "town");
+            touchedPoints.Add(spawnPoint);
+
+            spawnedThisFrame++;
+            if (spawnedThisFrame % 2 == 0) yield return null;
+        }
+
+        foreach (BoxCollider2D point in touchedPoints)
+            SortChildrenByY(point.transform);
+    }
+
+    private TownLocation GetLocationForTime(UniqueNPCData npc, TimeOfDay time, bool playerWon)
+    {
+        switch (time)
+        {
+            case TimeOfDay.Night: return npc.nightLocation;
+            case TimeOfDay.Morning: return npc.morningLocation;
+            case TimeOfDay.Afternoon: return npc.afternoonLocation;
+            case TimeOfDay.Evening: return npc.eveningLocation;
+            case TimeOfDay.BattleOutcome: return playerWon ? npc.victoryLocation : npc.defeatLocation;
+            default: return TownLocation.None;
+        }
+    }
+
+    private BoxCollider2D GetSpawnPointForLocation(TownLocation location)
+    {
+        foreach (BuildingData building in buildings)
+        {
+            if (building.location != location || building.buildingObject == null) continue;
+
+            BoxCollider2D spawnPoint = building.buildingObject.GetComponentInChildren<BoxCollider2D>();
+            if (spawnPoint == null)
+                Debug.LogWarning($"TownManager: Building '{building.buildingObject.name}' is tagged as '{location}' but has no child BoxCollider2D.");
+
+            return spawnPoint;
+        }
+        return null;
     }
 
     private IEnumerator SpawnPerPointAsync(
@@ -357,6 +454,11 @@ public class TownManager : MonoBehaviour
         Vector3 pos = GetRandomPositionInBox(spawnPoint);
         GameObject spawned = Instantiate(prefab, pos, Quaternion.identity, spawnPoint.transform);
         ApplySpawnPointSorting(spawnPoint, spawned);
+
+        TownieDialogManager dialogManager = spawned.GetComponent<TownieDialogManager>();
+        if (dialogManager != null)
+            dialogManager.SetTalkArea(spawnPoint);
+
         tracker.Add(spawned);
     }
 
@@ -382,7 +484,7 @@ public class TownManager : MonoBehaviour
         List<GameObject> newAnimals = new List<GameObject>();
         foreach (AnimalData animal in animals)
         {
-            if (animal.animalPrefab == null) continue;
+            if (animal.animalPrefab == null || animal.spawnWithTownNPCs) continue;
 
             bool anySpawn = false;
             foreach (SpawnPointCounts spc in animal.spawnPointCounts)

@@ -12,10 +12,7 @@ public class SwipeDeleteHandler : MonoBehaviour,
     [SerializeField] private float autoRepeatInitialDelay = 0.4f;
     [SerializeField] private float autoRepeatSubsequentDelay = 0.15f;
 
-    [Header("Auto Scroll")]
-    [SerializeField] private float scrollSmoothTime = 0.1f;
-    private Coroutine scrollCoroutine;
-    private float targetFingerY;
+    // Removed unused fields: scrollSmoothTime and targetFingerY
 
     private ChoreButtonManager manager;
     private ScrollRect scrollRect;
@@ -52,7 +49,6 @@ public class SwipeDeleteHandler : MonoBehaviour,
         scrollRect = sr;
         button = b;
 
-        // Subscribe to reorder swap complete event to reset baseline
         if (manager != null)
         {
             manager.OnReorderSwapComplete += OnReorderSwapCompleteHandler;
@@ -101,7 +97,7 @@ public class SwipeDeleteHandler : MonoBehaviour,
 
     public void OnPointerUp(PointerEventData e)
     {
-        StopAutoRepeat();   // <-- add this line
+        StopAutoRepeat();
 
         if (state == GestureState.Holding || state == GestureState.Ready)
         {
@@ -155,7 +151,6 @@ public class SwipeDeleteHandler : MonoBehaviour,
                 if (Mathf.Abs(totalDelta.y) > Mathf.Abs(totalDelta.x))
                 {
                     dragStartPos = e.position;
-                    // reorderBaseY intentionally NOT set here — it was recorded at hold completion
                     manager?.BeginReorderHold(pointerDownPos);
                     state = GestureState.Reordering;
                 }
@@ -183,14 +178,12 @@ public class SwipeDeleteHandler : MonoBehaviour,
             case GestureState.Reordering:
                 float deltaFromBase = e.position.y - reorderBaseY;
                 lastFingerY = e.position.y;
-                targetFingerY = e.position.y;
-                lastFingerPosDuringReorder = e.position;   // <-- add this line
+                lastFingerPosDuringReorder = e.position;
                 manager?.UpdateReorderPosition(deltaFromBase);
                 if (autoRepeatDirection != 0)
                 {
                     UpdateAutoScrollDuringReorder(e.position.y);
                 }
-
 
                 if (Mathf.Abs(deltaFromBase) >= (manager != null ? manager.ReorderThreshold : 50f))
                 {
@@ -277,9 +270,6 @@ public class SwipeDeleteHandler : MonoBehaviour,
         if (manager == null || manager.ContainerRect == null)
             return Vector3.zero;
 
-        // Measure the container (prefab root), not the child button.
-        // The child button has a visual drag offset applied during reordering
-        // which would corrupt the before/after delta used for scroll compensation.
         RectTransform containerRect = manager.ContainerRect;
         Canvas canvas = containerRect.GetComponentInParent<Canvas>();
         Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
@@ -290,40 +280,6 @@ public class SwipeDeleteHandler : MonoBehaviour,
         return RectTransformUtility.WorldToScreenPoint(cam, worldPos);
     }
 
-    private IEnumerator ScrollToTargetY(float targetScreenY)
-    {
-        if (scrollRect == null || scrollRect.viewport == null || manager?.ButtonRect == null)
-            yield break;
-
-        RectTransform viewport = scrollRect.viewport;
-        float viewportHeight = viewport.rect.height;
-        if (viewportHeight <= 0f) yield break;
-
-        // Get button's screen position
-        Vector3 buttonWorldPos = manager.ButtonRect.TransformPoint(manager.ButtonRect.rect.center);
-        Canvas canvas = viewport.GetComponentInParent<Canvas>();
-        Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : null;
-        Vector3 buttonScreenPos = RectTransformUtility.WorldToScreenPoint(cam, buttonWorldPos);
-        float deltaY = targetScreenY - buttonScreenPos.y;
-
-        float normalizedDelta = deltaY / viewportHeight;
-        float startNorm = scrollRect.verticalNormalizedPosition;
-        float targetNorm = Mathf.Clamp01(startNorm + normalizedDelta);
-
-        float elapsed = 0f;
-        while (elapsed < scrollSmoothTime)
-        {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / scrollSmoothTime);
-            scrollRect.verticalNormalizedPosition = Mathf.Lerp(startNorm, targetNorm, t);
-            yield return null;
-        }
-        scrollRect.verticalNormalizedPosition = targetNorm;
-        scrollCoroutine = null;
-    }
-
-    // Add this method inside SwipeDeleteHandler class
-
     private void UpdateAutoScrollDuringReorder(float fingerScreenY)
     {
         if (scrollRect == null || scrollRect.viewport == null || manager == null || manager.ButtonRect == null)
@@ -333,18 +289,16 @@ public class SwipeDeleteHandler : MonoBehaviour,
         Canvas canvas = viewport.GetComponentInParent<Canvas>();
         Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : null;
 
-        // Get viewport screen corners
         Vector3[] corners = new Vector3[4];
         viewport.GetWorldCorners(corners);
         Vector2 topEdge = RectTransformUtility.WorldToScreenPoint(cam, corners[1]);
         Vector2 bottomEdge = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
 
-        float edgeThreshold = 80f;      // pixels from edge to start scrolling
-        float maxScrollSpeed = 0.6f;    // normalized scroll units per second
+        float edgeThreshold = 80f;
+        float maxScrollSpeed = 0.6f;
 
         if (fingerScreenY > topEdge.y - edgeThreshold)
         {
-            // Near top edge → scroll up (move content down, increase normalized position)
             float distance = fingerScreenY - (topEdge.y - edgeThreshold);
             float t = Mathf.Clamp01(distance / edgeThreshold);
             float scrollDelta = t * maxScrollSpeed * Time.deltaTime;
@@ -352,7 +306,6 @@ public class SwipeDeleteHandler : MonoBehaviour,
         }
         else if (fingerScreenY < bottomEdge.y + edgeThreshold)
         {
-            // Near bottom edge → scroll down (decrease normalized position)
             float distance = (bottomEdge.y + edgeThreshold) - fingerScreenY;
             float t = Mathf.Clamp01(distance / edgeThreshold);
             float scrollDelta = t * maxScrollSpeed * Time.deltaTime;
@@ -364,12 +317,10 @@ public class SwipeDeleteHandler : MonoBehaviour,
 
     private IEnumerator AutoRepeatCoroutine(int direction)
     {
-        // Initial delay before first auto‑move
         yield return new WaitForSeconds(autoRepeatInitialDelay);
 
         while (true)
         {
-            // Record button screen position before the move
             Vector3 screenPosBefore = GetButtonScreenPosition();
 
             bool moved = false;
@@ -381,7 +332,6 @@ public class SwipeDeleteHandler : MonoBehaviour,
                 completed = true;
             });
 
-            // Wait for the move to complete
             while (!completed) yield return null;
 
             if (!moved)
@@ -390,7 +340,6 @@ public class SwipeDeleteHandler : MonoBehaviour,
                 yield break;
             }
 
-            // After the move, adjust scroll so the button stays at the same screen Y
             Vector3 screenPosAfter = GetButtonScreenPosition();
             float deltaY = screenPosAfter.y - screenPosBefore.y;
 
@@ -406,7 +355,6 @@ public class SwipeDeleteHandler : MonoBehaviour,
                 }
             }
 
-            // Wait before the next auto‑move (shorter delay)
             yield return new WaitForSeconds(autoRepeatSubsequentDelay);
         }
     }
@@ -479,7 +427,7 @@ public class SwipeDeleteHandler : MonoBehaviour,
 
         if (state == GestureState.Holding)
         {
-            reorderBaseY = pointerDownPos.y; // capture finger Y at hold completion
+            reorderBaseY = pointerDownPos.y;
             state = GestureState.Ready;
         }
 

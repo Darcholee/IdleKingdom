@@ -101,7 +101,6 @@ public class RewardButtonManager : MonoBehaviour
     private int lastArrivalAnimationIndex = -1;
     private Sprite savedInitialSprite;
 
-    // NEW: CanvasGroups for input fields to control raycast blocking
     private CanvasGroup priceCanvasGroup;
     private CanvasGroup titleCanvasGroup;
     #endregion
@@ -120,7 +119,6 @@ public class RewardButtonManager : MonoBehaviour
 
     private void Start()
     {
-        // If a saved sprite was applied before Start (e.g. during load), preserve it
         if (savedInitialSprite != null)
             normalSprite = savedInitialSprite;
 
@@ -128,7 +126,6 @@ public class RewardButtonManager : MonoBehaviour
         SetupHeaderImageRaycast();
         UpdatePriceDisplay();
 
-        // Re‑apply saved header sprite from persistent data
         if (!string.IsNullOrEmpty(buttonID))
         {
             var data = PrefsManager.LoadRewardButtonData(buttonID);
@@ -188,7 +185,6 @@ public class RewardButtonManager : MonoBehaviour
 
     private void SetupInputFields()
     {
-        // --- PRICE INPUT FIELD ---
         if (priceInputField != null)
         {
             priceInputField.contentType = TMP_InputField.ContentType.IntegerNumber;
@@ -206,16 +202,14 @@ public class RewardButtonManager : MonoBehaviour
 
             var priceText = priceInputField.textComponent;
             if (priceText != null)
-                priceText.raycastTarget = false; // also disable text raycast
+                priceText.raycastTarget = false;
 
-            // Ensure CanvasGroup exists and set initial state
             priceCanvasGroup = priceInputField.gameObject.GetComponent<CanvasGroup>();
             if (priceCanvasGroup == null)
                 priceCanvasGroup = priceInputField.gameObject.AddComponent<CanvasGroup>();
             priceCanvasGroup.blocksRaycasts = false;
         }
 
-        // --- TITLE INPUT FIELD ---
         if (titleInputField != null)
         {
             titleInputField.interactable = false;
@@ -339,10 +333,6 @@ public class RewardButtonManager : MonoBehaviour
             FocusTitleInputField();
     }
 
-    /// <summary>
-    /// Closes edit mode without toggling it back open. Called by RewardButtonOrderManager
-    /// when another button becomes the one being edited, to enforce single-editor exclusivity.
-    /// </summary>
     public void CloseEditingExternally()
     {
         if (!editingEnabled) return;
@@ -368,7 +358,7 @@ public class RewardButtonManager : MonoBehaviour
     private RewardButtonOrderManager GetOrderManager()
     {
         if (orderManager == null)
-            orderManager = Object.FindFirstObjectByType<RewardButtonOrderManager>();
+            orderManager = Object.FindAnyObjectByType<RewardButtonOrderManager>(); // <-- FIX line 371
         return orderManager;
     }
 
@@ -399,25 +389,20 @@ public class RewardButtonManager : MonoBehaviour
             headerImage.sprite = defaultHeaderSprite;
     }
 
-    // ── FIX: Toggle CanvasGroup blocksRaycasts ──
     private void UpdateInputFieldInteractivity()
     {
-        // Price input field
         if (priceInputField != null)
         {
             priceInputField.interactable = isEditable;
             if (priceInputFieldImage != null)
             {
                 priceInputFieldImage.enabled = isEditable;
-                // raycastTarget is handled by CanvasGroup, but keep it false for safety
                 priceInputFieldImage.raycastTarget = false;
             }
-            // Toggle CanvasGroup to block/clip raycasts
             if (priceCanvasGroup != null)
                 priceCanvasGroup.blocksRaycasts = isEditable;
         }
 
-        // Title input field
         if (titleInputField != null)
         {
             titleInputField.interactable = isEditable;
@@ -469,11 +454,9 @@ public class RewardButtonManager : MonoBehaviour
     private void OnPriceEditEnd(string value) { SaveTextData(); }
     private void OnTitleEditEnd(string value) { SaveTextData(); }
 
-    // ── FIX: Prevent overlapping animations ──
     private void OnMainButtonClick()
     {
         if (isEditable) return;
-        // Block if any currency animation is already playing
         if (EconomyManager.IsCurrencyAnimationPlaying) return;
 
         int price = GetNumberValue();
@@ -510,9 +493,6 @@ public class RewardButtonManager : MonoBehaviour
         Sprite burstSprite = headerImage != null ? headerImage.sprite : null;
 
         float spawnWindowDuration = animator.SpawnStagger * Mathf.Max(0, price - 1);
-
-        // Full expected window from first coin's onArrival to the burst firing:
-        // stagger gap + the last coin's chase tail after arrivalBurstTriggerTime.
         float chaseTail = animator.MaxChaseDuration * (1f - animator.ArrivalBurstTriggerTime);
         float fullWindow = spawnWindowDuration + chaseTail;
 
@@ -543,7 +523,6 @@ public class RewardButtonManager : MonoBehaviour
 
         arrivalAnimationStartTime = Time.time;
 
-        // Cap FPS so the animation cannot finish before the burst fires.
         float maxSafeFPS = (fullWindow > 0f && chosenFrames.Length > 1)
             ? (chosenFrames.Length - 1) / fullWindow
             : arrivalAnimationFPS;
@@ -560,7 +539,6 @@ public class RewardButtonManager : MonoBehaviour
 
     private void HandleBurstFired()
     {
-        // Stop the coroutine immediately so it can't advance any more frames
         if (arrivalAnimationCoroutine != null)
         {
             StopCoroutine(arrivalAnimationCoroutine);
@@ -846,7 +824,7 @@ public class RewardButtonManager : MonoBehaviour
             return;
         }
 
-        RewardButtonOrderManager orderManager = Object.FindFirstObjectByType<RewardButtonOrderManager>();
+        RewardButtonOrderManager orderManager = Object.FindAnyObjectByType<RewardButtonOrderManager>(); // <-- FIX line 849
         if (orderManager != null)
         {
             orderManager.RemoveButton(this);
@@ -888,7 +866,6 @@ public class RewardButtonManager : MonoBehaviour
         if (string.IsNullOrEmpty(spriteName))
             return null;
 
-        // Search option buttons
         if (optionButtonsData != null)
         {
             foreach (var optionData in optionButtonsData)
@@ -898,7 +875,6 @@ public class RewardButtonManager : MonoBehaviour
             }
         }
 
-        // Search animation set frames
         if (arrivalAnimationSets != null)
         {
             foreach (var set in arrivalAnimationSets)
@@ -913,7 +889,6 @@ public class RewardButtonManager : MonoBehaviour
             }
         }
 
-        // Fallback: try to load from Resources if the sprite is stored elsewhere
         Sprite fallback = Resources.Load<Sprite>(spriteName);
         if (fallback != null)
             return fallback;
@@ -941,7 +916,6 @@ public class RewardButtonManager : MonoBehaviour
             if (headerButtonRect != null)
                 headerButtonRect.sizeDelta = headerImage.rectTransform.sizeDelta;
 
-            // Save the header sprite name immediately
             if (!string.IsNullOrEmpty(buttonID))
             {
                 var data = PrefsManager.LoadRewardButtonData(buttonID);

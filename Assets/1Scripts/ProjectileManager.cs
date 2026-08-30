@@ -37,6 +37,10 @@ public class ProjectileManager : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float hitPointVariance = 1f;
 
+    // NEW: Hit behaviour – when true, projectile flies to the random point and triggers there
+    [Header("Hit Behaviour")]
+    [SerializeField] private bool alwaysUsePointHit = true;   // if false, falls back to trigger collision
+
     [Header("Hit Animation")]
     [SerializeField] private string defaultAnimationName = "Default";
     [SerializeField] private string hitAnimationName = "Hit";
@@ -65,7 +69,7 @@ public class ProjectileManager : MonoBehaviour
     private Rigidbody2D rb;
     private float hitAnimationLength = 0f;
 
-    // Critical hit VFX — set externally via SetCriticalHitVFX() when this is a crit shot
+    // Critical hit VFX — set externally via SetCriticalHitVFX()
     private GameObject criticalHitVFXPrefab = null;
 
     [Header("Projectile Crit VFX Spawn")]
@@ -74,6 +78,9 @@ public class ProjectileManager : MonoBehaviour
     [SerializeField] private Transform projectileCritVFXSpawnPoint;
 
     public Action onHit;
+
+    // NEW: flag to use point-based hit instead of trigger
+    private bool usePointHit = false;
     #endregion
 
     #region Unity Lifecycle
@@ -133,6 +140,9 @@ public class ProjectileManager : MonoBehaviour
 
         InitializeFlightParameters();
         PlayLaunchSound();
+
+        // Determine if we should use point-based hit
+        usePointHit = randomizeHitPoint || alwaysUsePointHit;
     }
 
     /// <summary>
@@ -143,7 +153,6 @@ public class ProjectileManager : MonoBehaviour
     {
         criticalHitVFXPrefab = vfxPrefab;
     }
-
     #endregion
 
     #region Target Setup
@@ -222,7 +231,6 @@ public class ProjectileManager : MonoBehaviour
 
         targetPoint = predictedCenter;
     }
-
     #endregion
 
     #region Flight Management
@@ -262,8 +270,13 @@ public class ProjectileManager : MonoBehaviour
         transform.position = currentPosition;
         UpdateRotation(currentPosition);
         lastPos = currentPosition;
-    }
 
+        // NEW: If using point-based hit and we've reached the target point, trigger the hit
+        if (usePointHit && fracJourney >= 1f)
+        {
+            HandlePointHit();
+        }
+    }
 
     private Vector3 CalculateProjectilePosition(float fraction)
     {
@@ -284,25 +297,50 @@ public class ProjectileManager : MonoBehaviour
     }
     #endregion
 
-    #region Collision Handling
+    #region Hit Handling
+    // NEW: Handle point-based hit (arrived at target point)
+    private void HandlePointHit()
+    {
+        if (hasHit) return;
+        hasHit = true;
+
+        // Disable collider to avoid extra triggers
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = false;
+
+        // Capture the final position (the target point)
+        CaptureHitState();
+
+        // Apply damage to the target
+        ApplyDamage();
+
+        // Spawn critical VFX if needed
+        SpawnCritVFXIfNeeded();
+
+        // Invoke callbacks
+        InvokeHitCallback();
+
+        // Play sounds
+        PlayHitSound();
+
+        // Start the hit animation sequence (freeze, then destroy)
+        StartHitAnimationSequence();
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (hasHit) return;
 
-        if (ShouldHitTarget(other))
+        // If we're using point‑based hit and this is the target, ignore the trigger
+        if (usePointHit && ShouldHitTarget(other))
+            return;
+
+        // Otherwise, handle normal trigger hit (for other enemies or when not using point hit)
+        if (ShouldHitTarget(other) || target == null)
         {
             HandleHit(other);
         }
-        else if (target == null)
-        {
-            string tagToCheck = targetTag == TargetType.Enemy ? "Enemy" : "Unit";
-            if (other.CompareTag(tagToCheck))
-            {
-                HandleHit(other);
-            }
-        }
     }
-
 
     private bool ShouldHitTarget(Collider2D other)
     {
@@ -319,6 +357,7 @@ public class ProjectileManager : MonoBehaviour
 
     private void HandleHit(Collider2D other)
     {
+        if (hasHit) return;
         hasHit = true;
 
         Collider2D col = GetComponent<Collider2D>();

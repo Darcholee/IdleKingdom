@@ -56,7 +56,8 @@ public class ChoreButtonInstantiator : MonoBehaviour
         {
             choreButtonManager.Initialize(id, string.Empty, ChoreButtonManager.UnitType.Unassigned, true);
 
-            var orderManager = FindFirstObjectByType<ChoreButtonOrderManager>();
+            // --- FIX: Replace FindFirstObjectByType with FindAnyObjectByType ---
+            var orderManager = FindAnyObjectByType<ChoreButtonOrderManager>();
             if (orderManager != null)
             {
                 choreButtonManager.SetOrderManager(orderManager);
@@ -87,7 +88,7 @@ public class ChoreButtonInstantiator : MonoBehaviour
     {
         if (parallaxManager == null)
         {
-            parallaxManager = Object.FindFirstObjectByType<ParallaxBackgroundManager>();
+            parallaxManager = Object.FindAnyObjectByType<ParallaxBackgroundManager>();
         }
 
         if (parallaxManager != null)

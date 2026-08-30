@@ -34,8 +34,8 @@ public class HelpPanelManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI[] extraStatsTexts;
     [SerializeField][Range(0f, 0.1f)] private float scrollBottomThreshold = 0.01f;
 
-    [Header("Mutual Exclusion")]   // NEW
-    [SerializeField] private GameObject settingsPanel;  // NEW – drag Settings panel root here
+    [Header("Mutual Exclusion")]
+    [SerializeField] private GameObject settingsPanel;
 
     public bool HasScrolledToBottom { get; private set; } = false;
 
@@ -134,7 +134,8 @@ public class HelpPanelManager : MonoBehaviour
     {
         if (bossStatsText == null) return;
 
-        EnemyManager enemy = Object.FindFirstObjectByType<EnemyManager>();
+        // --- FIX: Replace FindFirstObjectByType with FindAnyObjectByType ---
+        EnemyManager enemy = Object.FindAnyObjectByType<EnemyManager>();
         if (enemy == null)
         {
             bossStatsText.text = noBossText;

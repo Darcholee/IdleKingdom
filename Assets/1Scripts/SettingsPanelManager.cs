@@ -96,21 +96,17 @@ public class SettingsPanelManager : MonoBehaviour
         ApplyEventTime(currentEventHour);
         PrefsManager.SaveEventTime(currentEventHour);
 
-        // --- Only clear battle flags if the player hasn't fought today ---
         string today = DateTime.Now.ToString("yyyy-MM-dd");
         if (PrefsManager.LoadCountdownCompletedDate() == today && !PrefsManager.LoadBattleCompleted())
         {
-            // The event hour changed before the battle happened – safe to reset.
             PrefsManager.SaveBattleCompleted(false);
             PrefsManager.SaveBattleTriggered(false);
             Debug.Log("Settings: Cleared today's battle flags because event hour changed before battle.");
         }
         else if (PrefsManager.LoadBattleCompleted())
         {
-            // Battle already happened today – do NOT allow another battle.
             Debug.Log("Settings: Battle already completed today. Event hour change will not reset battle state.");
         }
-        // --- end of new code ---
 
         if (GameManager.Instance != null)
             GameManager.Instance.RefreshEnemyState();
@@ -132,10 +128,11 @@ public class SettingsPanelManager : MonoBehaviour
 
     private void ResetAllPrefs()
     {
-        UnityEngine.Object.FindFirstObjectByType<ChoreButtonOrderManager>()?.ClearAllButtons();
-        UnityEngine.Object.FindFirstObjectByType<RewardButtonOrderManager>()?.ClearAllButtons();
+        // --- FIX: Replace FindFirstObjectByType with FindAnyObjectByType ---
+        FindAnyObjectByType<ChoreButtonOrderManager>()?.ClearAllButtons();
+        FindAnyObjectByType<RewardButtonOrderManager>()?.ClearAllButtons();
 
-        // NEW: destroy any live enemy before wiping prefs, so state and scene agree
+        // destroy any live enemy before wiping prefs
         foreach (var enemy in GameObject.FindGameObjectsWithTag("Enemy"))
             Destroy(enemy);
 

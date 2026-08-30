@@ -41,9 +41,13 @@ public class CurrencyAnimator : MonoBehaviour
 
     [Header("Arrival Burst")]
     [Tooltip("Number of icons to burst out from the end point after the last coin arrives.")]
+    // --- Suppress unused field warnings (they are kept for future use) ---
+#pragma warning disable 0414
     [SerializeField] private int arrivalBurstCount = 8;
     [Tooltip("How far icons fly outward from the end point (pixels).")]
     [SerializeField] private float arrivalBurstRadius = 60f;
+#pragma warning restore 0414
+
     [Tooltip("Random variance added to each icon's burst radius (pixels).")]
     [SerializeField] private float arrivalBurstRadiusVariance = 25f;
     [Tooltip("Initial outward speed of burst icons (pixels/sec).")]
@@ -65,7 +69,10 @@ public class CurrencyAnimator : MonoBehaviour
     [SerializeField] private float arrivalBurstTriggerTime = 0.8f;
     [Tooltip("Normalised chase progress of the FIRST coin at which the arrival sprite animation begins.")]
     [Range(0f, 1f)]
+    // --- Suppress unused field warning (kept for future use) ---
+#pragma warning disable 0414
     [SerializeField] private float arrivalAnimationTriggerTime = 0.5f;
+#pragma warning restore 0414
 
     [Header("Built-in Burst")]
     [Tooltip("If false, the built‑in coin burst is disabled. Use the OnAllCoinsArrived event to play a custom effect.")]
@@ -73,17 +80,13 @@ public class CurrencyAnimator : MonoBehaviour
     #endregion
 
     #region Public Events
-    /// <summary>Invoked when the first coin reaches its arrival trigger point.</summary>
     public System.Action OnFirstArrivalTriggered;
-
-    /// <summary>Invoked when all coins have reached their arrival trigger point (right before the burst would fire).</summary>
     public System.Action OnAllCoinsArrived;
     #endregion
 
     #region Private Fields
     private RectTransform startRect;
     private readonly List<RectTransform> pool = new List<RectTransform>();
-    // Removed: private Sprite pendingBurstSprite;   // <- FIX: removed shared field
     #endregion
 
     #region Public Property
@@ -101,13 +104,6 @@ public class CurrencyAnimator : MonoBehaviour
     #endregion
 
     #region Public API
-    /// <summary>Starts the currency fly animation.</summary>
-    /// <param name="count">Number of currency icons.</param>
-    /// <param name="endRect">Target RectTransform.</param>
-    /// <param name="onFirstArrival">Called when first icon triggers arrival.</param>
-    /// <param name="onAllArrived">Called when all icons have finished chasing (before burst).</param>
-    /// <param name="onBurstComplete">Called after the arrival burst animation finishes (if enabled).</param>
-    /// <param name="burstSprite">Optional custom sprite for the arrival burst icons. If null, uses the default currencyPrefab's sprite.</param>
     public void Play(int count, RectTransform endRect,
         System.Action onFirstArrival = null,
         System.Action onAllArrived = null,
@@ -137,7 +133,7 @@ public class CurrencyAnimator : MonoBehaviour
         System.Action onAllArrived = null,
         System.Action onBurstComplete = null,
         System.Action onBurstFired = null,
-        Sprite burstSprite = null)   // <- FIX: added burstSprite parameter
+        Sprite burstSprite = null)
     {
         int remaining = count;
         bool firstArrivalFired = false;
@@ -161,7 +157,7 @@ public class CurrencyAnimator : MonoBehaviour
                     OnAllCoinsArrived?.Invoke();
                     onBurstFired?.Invoke();
                     if (useBuiltInArrivalBurst)
-                        StartCoroutine(ArrivalBurstRoutine(endRect, count, onBurstComplete, burstSprite)); // pass sprite
+                        StartCoroutine(ArrivalBurstRoutine(endRect, count, onBurstComplete, burstSprite));
                     else
                         onBurstComplete?.Invoke();
                 }
@@ -173,7 +169,6 @@ public class CurrencyAnimator : MonoBehaviour
 
     private IEnumerator AnimateIcon(RectTransform icon, RectTransform endRect, System.Action onArrival = null)
     {
-        // ... (unchanged, keep as is)
         icon.gameObject.SetActive(true);
         icon.localScale = Vector3.one;
         icon.localRotation = Quaternion.identity;
@@ -288,24 +283,20 @@ public class CurrencyAnimator : MonoBehaviour
             StartCoroutine(ArrivalBurstIcon(icon, origin, arrivalBurstConeAngle, customSprite));
         }
 
-        // Wait for the longest fade duration
         yield return new WaitForSeconds(arrivalBurstFadeDuration);
         onComplete?.Invoke();
     }
 
     private IEnumerator ArrivalBurstIcon(RectTransform icon, Vector2 origin, float coneAngle, Sprite customSprite)
     {
-        // ... (unchanged)
         icon.gameObject.SetActive(true);
         icon.anchoredPosition = origin;
         icon.localScale = Vector3.one * arrivalBurstStartScale;
         icon.localRotation = Quaternion.identity;
 
-        // Store the original coin sprite so we can restore it after the burst
         Image img = icon.GetComponent<Image>();
         Sprite originalSprite = img != null ? img.sprite : null;
 
-        // If a custom sprite is provided, apply it to the icon's Image for the burst only
         if (customSprite != null && img != null)
             img.sprite = customSprite;
 
@@ -340,7 +331,6 @@ public class CurrencyAnimator : MonoBehaviour
             yield return null;
         }
 
-        // Restore the original coin sprite before returning to the pool
         if (img != null && originalSprite != null)
             img.sprite = originalSprite;
 

@@ -45,7 +45,8 @@ public class UIPanelCloseHandler : MonoBehaviour
         }
 
         // 4. Help panel
-        HelpPanelManager help = FindFirstObjectByType<HelpPanelManager>();
+        // --- FIX: Replace FindFirstObjectByType with FindAnyObjectByType ---
+        HelpPanelManager help = FindAnyObjectByType<HelpPanelManager>();
         if (help != null && help.gameObject.activeSelf)
         {
             if (enableDebugLogs) Debug.Log("Closing Help panel");

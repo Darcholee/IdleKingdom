@@ -7550,6 +7550,100 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.080721855, y: 1.1200328}
   m_EdgeRadius: 0
+--- !u!1001 &122275360
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1114126534}
+    m_Modifications:
+    - target: {fileID: 2079928301611514998, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_SortingLayer
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2079928301611514998, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_SortingOrder
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 2079928301611514998, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_SortingLayerID
+      value: -1655499749
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.895
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.184
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5634136904897739770, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_Name
+      value: FireSmall (13)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5634136904897739770, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      insertIndex: 2
+      addedObject: {fileID: 122275363}
+  m_SourcePrefab: {fileID: 100100000, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+--- !u!4 &122275361 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+  m_PrefabInstance: {fileID: 122275360}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &122275362 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5634136904897739770, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+  m_PrefabInstance: {fileID: 122275360}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &122275363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122275362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2894fabf84b0c4f40bb58a5cdcf07f36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RandomStartFrame
 --- !u!1 &122736765
 GameObject:
   m_ObjectHideFlags: 0
@@ -7635,7 +7729,7 @@ Transform:
   m_GameObject: {fileID: 131877202}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.068, y: 1.161, z: 0}
+  m_LocalPosition: {x: 0.068, y: 1.156, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7735,7 +7829,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.079349875, y: -0.17617416}
+  m_Offset: {x: 1.1485002, y: -0.18347645}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -7745,7 +7839,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3.9720137, y: 0.40703583}
+  m_Size: {x: 1.8072333, y: 0.4216404}
   m_EdgeRadius: 0
 --- !u!1 &141569289
 GameObject:
@@ -14185,7 +14279,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.010821581, y: -0.17617416}
+  m_Offset: {x: -0.5966861, y: -0.21012688}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -14195,7 +14289,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 4.022506, y: 0.40703583}
+  m_Size: {x: 2.8074908, y: 0.40070724}
   m_EdgeRadius: 0
 --- !u!212 &228766170
 SpriteRenderer:
@@ -14266,7 +14360,7 @@ Transform:
   m_GameObject: {fileID: 228766168}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.5200005, z: 0}
+  m_LocalPosition: {x: -0.000000022352, y: 1.564, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22744,12 +22838,12 @@ GameObject:
   - component: {fileID: 428537914}
   - component: {fileID: 428537917}
   m_Layer: 0
-  m_Name: FadeIn
+  m_Name: FadeInPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &428537913
 RectTransform:
   m_ObjectHideFlags: 0
@@ -28652,7 +28746,7 @@ GameObject:
   - component: {fileID: 463689133}
   - component: {fileID: 463689135}
   m_Layer: 0
-  m_Name: Image
+  m_Name: FadeInImage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29398,8 +29492,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.375, y: 0}
-    oldSize: {x: 0.35555556, y: 0.51111114}
+    pivot: {x: 0.35714287, y: -0.04761905}
+    oldSize: {x: 0.31111112, y: 0.46666667}
     newSize: {x: 0.31111112, y: 0.4888889}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -44608,7 +44702,7 @@ Transform:
   m_GameObject: {fileID: 529367221}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.07, z: 0}
+  m_LocalPosition: {x: -0.000000022352, y: 0.834, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -44648,7 +44742,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.32098615, y: 0.28693962}
+  m_Offset: {x: 0.53079885, y: 0.39597607}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -44658,7 +44752,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 2.823264, y: 0.42612076}
+  m_Size: {x: 1.1265169, y: 0.64419365}
   m_EdgeRadius: 0
 --- !u!212 &529367224
 SpriteRenderer:
@@ -63125,7 +63219,8 @@ MonoBehaviour:
   forceBattle: 0
   allowEnemyRespawn: 0
   resetPrefs: 0
-  fPSCounter: 1
+  fPSCounter: 0
+  forceSpeech: 0
   resetEnemyScalingToOne: 0
   add50Coins: 0
   add25Diamonds: 0
@@ -63258,6 +63353,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TownManager
   buildings:
   - buildingObject: {fileID: 2116255502}
+    location: 1
     midnightSprite: {fileID: 8852220147285047778, guid: 1f247bdd22afe4744a6b6719e8112d78, type: 3}
     morningSprite: {fileID: 8852220147285047778, guid: 1f247bdd22afe4744a6b6719e8112d78, type: 3}
     afternoonSprite: {fileID: 7189501981973592081, guid: 1f247bdd22afe4744a6b6719e8112d78, type: 3}
@@ -63267,6 +63363,7 @@ MonoBehaviour:
     defeatSprite: {fileID: -3083417378829037196, guid: 1f247bdd22afe4744a6b6719e8112d78, type: 3}
     defeatObject: {fileID: 331322505}
   - buildingObject: {fileID: 1987736706}
+    location: 2
     midnightSprite: {fileID: -6849945323455144778, guid: d5bc50a4e9eae29488340cae2e2580e9, type: 3}
     morningSprite: {fileID: -6849945323455144778, guid: d5bc50a4e9eae29488340cae2e2580e9, type: 3}
     afternoonSprite: {fileID: 9011965928641049292, guid: d5bc50a4e9eae29488340cae2e2580e9, type: 3}
@@ -63276,6 +63373,7 @@ MonoBehaviour:
     defeatSprite: {fileID: 7755490818320592415, guid: d5bc50a4e9eae29488340cae2e2580e9, type: 3}
     defeatObject: {fileID: 818723650}
   - buildingObject: {fileID: 1545471754}
+    location: 3
     midnightSprite: {fileID: -6849945323455144778, guid: 9cf256e3e7e536e408d23e66494b3eb0, type: 3}
     morningSprite: {fileID: -6849945323455144778, guid: 9cf256e3e7e536e408d23e66494b3eb0, type: 3}
     afternoonSprite: {fileID: 314596067254648024, guid: 9cf256e3e7e536e408d23e66494b3eb0, type: 3}
@@ -63285,6 +63383,7 @@ MonoBehaviour:
     defeatSprite: {fileID: -1393189944209743491, guid: 9cf256e3e7e536e408d23e66494b3eb0, type: 3}
     defeatObject: {fileID: 2075063530}
   - buildingObject: {fileID: 291185848}
+    location: 4
     midnightSprite: {fileID: -6849945323455144778, guid: d946a513bda95324888a533ff5434867, type: 3}
     morningSprite: {fileID: -6849945323455144778, guid: d946a513bda95324888a533ff5434867, type: 3}
     afternoonSprite: {fileID: 9011965928641049292, guid: d946a513bda95324888a533ff5434867, type: 3}
@@ -63293,406 +63392,167 @@ MonoBehaviour:
     victoryObject: {fileID: 930672434}
     defeatSprite: {fileID: 7755490818320592415, guid: d946a513bda95324888a533ff5434867, type: 3}
     defeatObject: {fileID: 435962951}
+  - buildingObject: {fileID: 1289571236}
+    location: 5
+    midnightSprite: {fileID: -6849945323455144778, guid: ba9364f670010a34b92ba50f19448207, type: 3}
+    morningSprite: {fileID: -6849945323455144778, guid: ba9364f670010a34b92ba50f19448207, type: 3}
+    afternoonSprite: {fileID: -6849945323455144778, guid: ba9364f670010a34b92ba50f19448207, type: 3}
+    eveningSprite: {fileID: -6849945323455144778, guid: ba9364f670010a34b92ba50f19448207, type: 3}
+    victorySprite: {fileID: -6849945323455144778, guid: ba9364f670010a34b92ba50f19448207, type: 3}
+    victoryObject: {fileID: 0}
+    defeatSprite: {fileID: -6849945323455144778, guid: ba9364f670010a34b92ba50f19448207, type: 3}
+    defeatObject: {fileID: 0}
   npcs:
+  - npcPrefab: {fileID: 8794476400533838663, guid: 35f70d539b42c58478873a68c992bc33, type: 3}
+    nightLocation: 2
+    morningLocation: 1
+    afternoonLocation: 4
+    eveningLocation: 0
+    victoryLocation: 5
+    defeatLocation: 5
   - npcPrefab: {fileID: 8794476400533838663, guid: 75cc9bfade972e049857bbfb1aaf4d13, type: 3}
+    nightLocation: 0
+    morningLocation: 1
+    afternoonLocation: 5
+    eveningLocation: 0
+    victoryLocation: 4
+    defeatLocation: 4
+  - npcPrefab: {fileID: 8794476400533838663, guid: f423f2373ad73f54e958af5f9bbeb32d, type: 3}
+    nightLocation: 2
+    morningLocation: 4
+    afternoonLocation: 4
+    eveningLocation: 0
+    victoryLocation: 5
+    defeatLocation: 1
+  - npcPrefab: {fileID: 8794476400533838663, guid: 45388707e2a7a3f48b1f541a62be359d, type: 3}
+    nightLocation: 0
+    morningLocation: 4
+    afternoonLocation: 3
+    eveningLocation: 0
+    victoryLocation: 1
+    defeatLocation: 3
+  - npcPrefab: {fileID: 8794476400533838663, guid: af51474579f2a4d45a27837a905aab97, type: 3}
+    nightLocation: 3
+    morningLocation: 1
+    afternoonLocation: 1
+    eveningLocation: 0
+    victoryLocation: 1
+    defeatLocation: 3
+  - npcPrefab: {fileID: 8794476400533838663, guid: 0c5bac4ecc3b43440a9664ae9a109193, type: 3}
+    nightLocation: 0
+    morningLocation: 2
+    afternoonLocation: 3
+    eveningLocation: 0
+    victoryLocation: 3
+    defeatLocation: 1
+  - npcPrefab: {fileID: 8794476400533838663, guid: 2caf6c7b461076548b457479e0613686, type: 3}
+    nightLocation: 5
+    morningLocation: 4
+    afternoonLocation: 3
+    eveningLocation: 0
+    victoryLocation: 4
+    defeatLocation: 5
+  - npcPrefab: {fileID: 8794476400533838663, guid: 0e2a7c6d08e80b14db4f1a16ed6744b6, type: 3}
+    nightLocation: 3
+    morningLocation: 2
+    afternoonLocation: 3
+    eveningLocation: 0
+    victoryLocation: 4
+    defeatLocation: 3
+  - npcPrefab: {fileID: 8794476400533838663, guid: c11f322301bd71a48b0854247e6e5f46, type: 3}
+    nightLocation: 2
+    morningLocation: 2
+    afternoonLocation: 3
+    eveningLocation: 0
+    victoryLocation: 3
+    defeatLocation: 2
+  - npcPrefab: {fileID: 8794476400533838663, guid: 467f4e64e6e63f84e86b3da4a5bed53a, type: 3}
+    nightLocation: 1
+    morningLocation: 3
+    afternoonLocation: 2
+    eveningLocation: 0
+    victoryLocation: 3
+    defeatLocation: 2
+  animals:
+  - animalPrefab: {fileID: 8794476400533838663, guid: c3d9c2a66ad3bf6469a0e430cdf1db0c, type: 3}
     spawnPointCounts:
-    - spawnPoint: {fileID: 529367223}
-      counts:
-        nightCount: 0
-        morningCount: 1
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-    - spawnPoint: {fileID: 1728024870}
+    - spawnPoint: {fileID: 228766169}
       counts:
         nightCount: 1
         morningCount: 1
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-    - spawnPoint: {fileID: 1022157937}
-      counts:
-        nightCount: 1
-        morningCount: 0
         afternoonCount: 1
         eveningCount: 0
+        victoryCount: 1
+        defeatCount: 1
+    - spawnPoint: {fileID: 131877205}
+      counts:
+        nightCount: 2
+        morningCount: 2
+        afternoonCount: 2
+        eveningCount: 2
         victoryCount: 1
         defeatCount: 2
+    spawnWithTownNPCs: 1
+  - animalPrefab: {fileID: 8794476400533838663, guid: 4fb92e16316d24244a8f65b9ac0f55f0, type: 3}
+    spawnPointCounts:
     - spawnPoint: {fileID: 228766169}
-      counts:
-        nightCount: 1
-        morningCount: 1
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 0
-    - spawnPoint: {fileID: 131877205}
       counts:
         nightCount: 2
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
+        morningCount: 2
+        afternoonCount: 2
+        eveningCount: 1
         victoryCount: 2
+        defeatCount: 2
+    - spawnPoint: {fileID: 131877205}
+      counts:
+        nightCount: 1
+        morningCount: 1
+        afternoonCount: 1
+        eveningCount: 0
+        victoryCount: 1
         defeatCount: 1
-  - npcPrefab: {fileID: 8794476400533838663, guid: f423f2373ad73f54e958af5f9bbeb32d, type: 3}
+    spawnWithTownNPCs: 1
+  - animalPrefab: {fileID: 8794476400533838663, guid: dfa313244a30ed94b9b06571ed393c09, type: 3}
     spawnPointCounts:
-    - spawnPoint: {fileID: 529367223}
-      counts:
-        nightCount: 1
-        morningCount: 0
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 0
-    - spawnPoint: {fileID: 1728024870}
-      counts:
-        nightCount: 1
-        morningCount: 1
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 1
-    - spawnPoint: {fileID: 1022157937}
-      counts:
-        nightCount: 0
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 0
     - spawnPoint: {fileID: 228766169}
       counts:
         nightCount: 1
         morningCount: 1
-        afternoonCount: 0
+        afternoonCount: 1
         eveningCount: 0
         victoryCount: 1
         defeatCount: 1
     - spawnPoint: {fileID: 131877205}
       counts:
         nightCount: 2
-        morningCount: 1
-        afternoonCount: 0
-        eveningCount: 0
+        morningCount: 2
+        afternoonCount: 2
+        eveningCount: 1
         victoryCount: 2
-        defeatCount: 0
-  - npcPrefab: {fileID: 8794476400533838663, guid: 35f70d539b42c58478873a68c992bc33, type: 3}
-    spawnPointCounts:
-    - spawnPoint: {fileID: 529367223}
-      counts:
-        nightCount: 0
-        morningCount: 1
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-    - spawnPoint: {fileID: 1728024870}
-      counts:
-        nightCount: 0
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-    - spawnPoint: {fileID: 1022157937}
-      counts:
-        nightCount: 0
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 1
-    - spawnPoint: {fileID: 228766169}
-      counts:
-        nightCount: 0
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-    - spawnPoint: {fileID: 131877205}
-      counts:
-        nightCount: 0
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 2
-        defeatCount: 1
-  - npcPrefab: {fileID: 8794476400533838663, guid: af51474579f2a4d45a27837a905aab97, type: 3}
-    spawnPointCounts:
-    - spawnPoint: {fileID: 529367223}
-      counts:
-        nightCount: 1
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 2
-        defeatCount: 1
-    - spawnPoint: {fileID: 1728024870}
-      counts:
-        nightCount: 1
-        morningCount: 0
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 0
-    - spawnPoint: {fileID: 1022157937}
-      counts:
-        nightCount: 0
-        morningCount: 1
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 0
-    - spawnPoint: {fileID: 228766169}
-      counts:
-        nightCount: 0
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 1
-    - spawnPoint: {fileID: 131877205}
-      counts:
-        nightCount: 0
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-  - npcPrefab: {fileID: 8794476400533838663, guid: 0c5bac4ecc3b43440a9664ae9a109193, type: 3}
-    spawnPointCounts:
-    - spawnPoint: {fileID: 529367223}
-      counts:
-        nightCount: 0
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 2
-        defeatCount: 0
-    - spawnPoint: {fileID: 1728024870}
-      counts:
-        nightCount: 1
-        morningCount: 0
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 1
-    - spawnPoint: {fileID: 1022157937}
-      counts:
-        nightCount: 1
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 1
-    - spawnPoint: {fileID: 228766169}
-      counts:
-        nightCount: 1
-        morningCount: 1
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-    - spawnPoint: {fileID: 131877205}
-      counts:
-        nightCount: 0
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-  - npcPrefab: {fileID: 8794476400533838663, guid: 0e2a7c6d08e80b14db4f1a16ed6744b6, type: 3}
-    spawnPointCounts:
-    - spawnPoint: {fileID: 529367223}
-      counts:
-        nightCount: 1
-        morningCount: 0
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 0
-    - spawnPoint: {fileID: 1728024870}
-      counts:
-        nightCount: 0
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 1
-    - spawnPoint: {fileID: 1022157937}
-      counts:
-        nightCount: 1
-        morningCount: 0
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 2
-        defeatCount: 1
-    - spawnPoint: {fileID: 228766169}
-      counts:
-        nightCount: 1
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 0
-    - spawnPoint: {fileID: 131877205}
-      counts:
-        nightCount: 0
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-  - npcPrefab: {fileID: 8794476400533838663, guid: 467f4e64e6e63f84e86b3da4a5bed53a, type: 3}
-    spawnPointCounts:
-    - spawnPoint: {fileID: 529367223}
-      counts:
-        nightCount: 1
-        morningCount: 0
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 1
-    - spawnPoint: {fileID: 1728024870}
-      counts:
-        nightCount: 0
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 0
-    - spawnPoint: {fileID: 1022157937}
-      counts:
-        nightCount: 1
-        morningCount: 0
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 2
-        defeatCount: 1
-    - spawnPoint: {fileID: 228766169}
-      counts:
-        nightCount: 1
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 0
-    - spawnPoint: {fileID: 131877205}
-      counts:
-        nightCount: 0
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-  animals:
+        defeatCount: 2
+    spawnWithTownNPCs: 1
   - animalPrefab: {fileID: 8794476400533838663, guid: 3752c7bea227ab04eafa3da8440d4ff0, type: 3}
     spawnPointCounts:
     - spawnPoint: {fileID: 977195470}
       counts:
-        nightCount: 3
-        morningCount: 1
-        afternoonCount: 0
+        nightCount: 1
+        morningCount: 2
+        afternoonCount: 1
         eveningCount: 0
-        victoryCount: 1
+        victoryCount: 2
         defeatCount: 1
+    spawnWithTownNPCs: 0
   - animalPrefab: {fileID: 8794476400533838663, guid: b0885cc2d8a74194188eb56f19e0220f, type: 3}
     spawnPointCounts:
     - spawnPoint: {fileID: 977195470}
       counts:
-        nightCount: 6
-        morningCount: 2
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 3
-        defeatCount: 3
-  - animalPrefab: {fileID: 8794476400533838663, guid: dfa313244a30ed94b9b06571ed393c09, type: 3}
-    spawnPointCounts:
-    - spawnPoint: {fileID: 529367223}
-      counts:
-        nightCount: 0
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-    - spawnPoint: {fileID: 1728024870}
-      counts:
-        nightCount: 1
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 0
-    - spawnPoint: {fileID: 1022157937}
-      counts:
-        nightCount: 0
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 1
-    - spawnPoint: {fileID: 228766169}
-      counts:
         nightCount: 2
-        morningCount: 2
-        afternoonCount: 1
+        morningCount: 4
+        afternoonCount: 3
         eveningCount: 0
-        victoryCount: 2
-        defeatCount: 1
-    - spawnPoint: {fileID: 131877205}
-      counts:
-        nightCount: 1
-        morningCount: 1
-        afternoonCount: 2
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-  - animalPrefab: {fileID: 8794476400533838663, guid: 4fb92e16316d24244a8f65b9ac0f55f0, type: 3}
-    spawnPointCounts:
-    - spawnPoint: {fileID: 529367223}
-      counts:
-        nightCount: 0
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-    - spawnPoint: {fileID: 1728024870}
-      counts:
-        nightCount: 1
-        morningCount: 1
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 1
-        defeatCount: 1
-    - spawnPoint: {fileID: 1022157937}
-      counts:
-        nightCount: 0
-        morningCount: 0
-        afternoonCount: 0
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 0
-    - spawnPoint: {fileID: 228766169}
-      counts:
-        nightCount: 2
-        morningCount: 2
-        afternoonCount: 1
-        eveningCount: 0
-        victoryCount: 2
-        defeatCount: 1
-    - spawnPoint: {fileID: 131877205}
-      counts:
-        nightCount: 1
-        morningCount: 1
-        afternoonCount: 2
-        eveningCount: 0
-        victoryCount: 0
-        defeatCount: 1
+        victoryCount: 4
+        defeatCount: 2
+    spawnWithTownNPCs: 0
   nightAudio:
     topClip: {fileID: 8300000, guid: 8ae94af48ea36f64fb37da4b668d9250, type: 3}
     bottomClip: {fileID: 8300000, guid: 74fc5fe5a27b5a74693885a88c0292de, type: 3}
@@ -63703,13 +63563,13 @@ MonoBehaviour:
     topClip: {fileID: 8300000, guid: 7d4073ea052e7c24c8202b21c9620f8a, type: 3}
     bottomClip: {fileID: 8300000, guid: 74fc5fe5a27b5a74693885a88c0292de, type: 3}
   eveningAudio:
-    topClip: {fileID: 8300000, guid: 8ae94af48ea36f64fb37da4b668d9250, type: 3}
+    topClip: {fileID: 8300000, guid: 7d4073ea052e7c24c8202b21c9620f8a, type: 3}
     bottomClip: {fileID: 0}
   victoryAudio:
-    topClip: {fileID: 8300000, guid: 7d4073ea052e7c24c8202b21c9620f8a, type: 3}
+    topClip: {fileID: 8300000, guid: 8ae94af48ea36f64fb37da4b668d9250, type: 3}
     bottomClip: {fileID: 8300000, guid: d6e833d88af93e9439fe813971f935fd, type: 3}
   defeatAudio:
-    topClip: {fileID: 8300000, guid: 7d4073ea052e7c24c8202b21c9620f8a, type: 3}
+    topClip: {fileID: 8300000, guid: 8ae94af48ea36f64fb37da4b668d9250, type: 3}
     bottomClip: {fileID: 8300000, guid: b255010cdd6a92446948b7ecffb4607d, type: 3}
   battleAudioClip: {fileID: 8300000, guid: 3989d73c47c42c44b9b4dbe037931c95, type: 3}
   currentRulerConfig: 2
@@ -63850,15 +63710,61 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FadePanelAndAudio
   panelCanvasGroup: {fileID: 428537917}
   imageCanvasGroup: {fileID: 463689135}
+  panelInitialFrameDelay: 3
+  panelFadeDuration: 1.5
+  imageFadeDuration: 0.75
+  imageInitialFrameDelay: 1
+  panelFadeCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  imageFadeCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 1
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 1
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   audioSources:
   - {fileID: 846578012}
   - {fileID: 572858216}
-  fadeDuration: 1
-  initialDelay: 0.5
-  initialFrameDelay: 0
-  imageFadeDuration: 0.75
-  imageInitialDelay: 0
-  imageInitialFrameDelay: 0
 --- !u!114 &846578020
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63886,9 +63792,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BattlefieldController
   spawnEntries:
   - sprites:
-    - {fileID: -3384926799889734678, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
-    - {fileID: 3868911555340579466, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
-    - {fileID: -8335346703134446025, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
+    - {fileID: 405583008383069920, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
+    - {fileID: -1204693583516534641, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
+    - {fileID: -1384706857869237252, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
     countMode: 0
     unitThreshold: 1
     scalingMode: 1
@@ -63898,9 +63804,9 @@ MonoBehaviour:
     spawnCount: 2
     stayDuringBattle: 1
   - sprites:
-    - {fileID: 3556931094887322091, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
-    - {fileID: -5939917724884289825, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
-    - {fileID: 405938914680843502, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
+    - {fileID: -3220737769623707934, guid: 37064cb4b7d6413448b17278e54bc851, type: 3}
+    - {fileID: 7914209994074234489, guid: 37064cb4b7d6413448b17278e54bc851, type: 3}
+    - {fileID: -4523512372392357316, guid: 37064cb4b7d6413448b17278e54bc851, type: 3}
     countMode: 5
     unitThreshold: 2
     scalingMode: 1
@@ -63910,10 +63816,10 @@ MonoBehaviour:
     spawnCount: 1
     stayDuringBattle: 1
   - sprites:
-    - {fileID: -6675000381486486941, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
-    - {fileID: 6388907111130637481, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
-    - {fileID: -8915352161101081913, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
-    - {fileID: -3415737850740331943, guid: a7530cc913ea93f4fafbbe6880714496, type: 3}
+    - {fileID: -6675000381486486941, guid: 83be9a65559ae25418b522ba76f4ab6c, type: 3}
+    - {fileID: 6388907111130637481, guid: 83be9a65559ae25418b522ba76f4ab6c, type: 3}
+    - {fileID: -8915352161101081913, guid: 83be9a65559ae25418b522ba76f4ab6c, type: 3}
+    - {fileID: -3415737850740331943, guid: 83be9a65559ae25418b522ba76f4ab6c, type: 3}
     countMode: 6
     unitThreshold: 5
     scalingMode: 1
@@ -65281,6 +65187,100 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 915257123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2894fabf84b0c4f40bb58a5cdcf07f36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RandomStartFrame
+--- !u!1001 &916852959
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1114126534}
+    m_Modifications:
+    - target: {fileID: 2079928301611514998, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_SortingLayer
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2079928301611514998, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_SortingOrder
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 2079928301611514998, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_SortingLayerID
+      value: -1655499749
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.688
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.104
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5634136904897739770, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      propertyPath: m_Name
+      value: FireSmall (12)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5634136904897739770, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+      insertIndex: 2
+      addedObject: {fileID: 916852962}
+  m_SourcePrefab: {fileID: 100100000, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+--- !u!4 &916852960 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4890208967849841567, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+  m_PrefabInstance: {fileID: 916852959}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &916852961 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5634136904897739770, guid: 0648353404727724d8c1fe9e314fb32b, type: 3}
+  m_PrefabInstance: {fileID: 916852959}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &916852962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 916852961}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2894fabf84b0c4f40bb58a5cdcf07f36, type: 3}
@@ -71677,8 +71677,8 @@ BoxCollider2D:
   m_Offset: {x: 0.1812799, y: 0.1269846}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5294118, y: -0.05882353}
-    oldSize: {x: 0.37777779, y: 0.37777779}
+    pivot: {x: 0.53333336, y: -0.05882353}
+    oldSize: {x: 0.33333334, y: 0.37777779}
     newSize: {x: 0.37777779, y: 0.42222223}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -82188,7 +82188,7 @@ Transform:
   m_GameObject: {fileID: 1022157935}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.53, z: 0}
+  m_LocalPosition: {x: 0.0000000074506, y: 1.556, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -82228,7 +82228,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.25608373, y: -0.17617416}
+  m_Offset: {x: -0.4581617, y: -0.24019909}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -82238,7 +82238,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3.4887004, y: 0.40703583}
+  m_Size: {x: 3.0845444, y: 0.46830177}
   m_EdgeRadius: 0
 --- !u!212 &1022157938
 SpriteRenderer:
@@ -82559,143 +82559,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1561070677}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1051713138
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1051713139}
-  - component: {fileID: 1051713141}
-  - component: {fileID: 1051713140}
-  m_Layer: 5
-  m_Name: Text (TMP)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1051713139
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1051713138}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1324542670}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1051713140
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1051713138}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: Button
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
-  m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
-  m_fontStyle: 0
-  m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!222 &1051713141
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1051713138}
-  m_CullTransparentMesh: 1
 --- !u!1 &1051748913
 GameObject:
   m_ObjectHideFlags: 0
@@ -82958,7 +82821,6 @@ MonoBehaviour:
   rowSpacing: 100
   rowsBeforeScroll: 3
   bottomPadding: 150
-  excludedChildNames: []
 --- !u!1 &1061402194
 GameObject:
   m_ObjectHideFlags: 0
@@ -89171,6 +89033,8 @@ Transform:
   - {fileID: 509467562}
   - {fileID: 81882981}
   - {fileID: 831105105}
+  - {fileID: 916852960}
+  - {fileID: 122275361}
   m_Father: {fileID: 435962952}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1121015545
@@ -126738,8 +126602,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1051713139}
+  m_Children: []
   m_Father: {fileID: 1297477637}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -144223,8 +144086,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.4117647, y: -0.045454547}
-    oldSize: {x: 0.37777779, y: 0.4888889}
+    pivot: {x: 0.4117647, y: -0.095238104}
+    oldSize: {x: 0.37777779, y: 0.46666667}
     newSize: {x: 0.33333334, y: 0.46666667}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -147975,7 +147838,7 @@ Transform:
   m_GameObject: {fileID: 1728024867}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.53, z: 0}
+  m_LocalPosition: {x: 0.0000000074506, y: 1.558, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -148015,7 +147878,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.51209915, y: -0.17617416}
+  m_Offset: {x: 0.15081379, y: -0.2388668}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -148025,7 +147888,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 2.2012184, y: 0.40703583}
+  m_Size: {x: 0.6591467, y: 0.46111298}
   m_EdgeRadius: 0
 --- !u!212 &1728024871
 SpriteRenderer:
@@ -150903,8 +150766,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.39285716, y: -0.03846154}
-    oldSize: {x: 0.31111112, y: 0.5777778}
+    pivot: {x: 0.39285716, y: -0.080000006}
+    oldSize: {x: 0.31111112, y: 0.5555556}
     newSize: {x: 0.26666668, y: 0.53333336}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -151850,8 +151713,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.24999999, y: -0.041666668}
-    oldSize: {x: 0.35555556, y: 0.53333336}
+    pivot: {x: 0.29999998, y: -0.04347826}
+    oldSize: {x: 0.33333334, y: 0.51111114}
     newSize: {x: 0.26666668, y: 0.46666667}
     adaptiveTilingThreshold: 0.5
     drawMode: 0

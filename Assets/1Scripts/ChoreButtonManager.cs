@@ -58,6 +58,12 @@ public class ChoreButtonManager : MonoBehaviour
     [SerializeField] private AudioClip swipeSound;
     [SerializeField] private AudioClip capReachedSound;
 
+    // --- NEW: Audio cooldown to prevent spam ---
+    [Header("Audio Cooldown")]
+    [SerializeField] private float minAudioGap = 0.5f;
+    [SerializeField] private float maxAudioGap = 1.5f;
+    private float nextAudioAllowedTime = 0f;
+
     [Header("Swipe to Delete")]
     [SerializeField] private float holdDuration = 0.25f;
     [SerializeField] private float deleteThreshold = 160f;
@@ -179,7 +185,10 @@ public class ChoreButtonManager : MonoBehaviour
         buttonRect = button.GetComponent<RectTransform>();
         layoutElement = GetComponent<LayoutElement>();
         if (layoutElement == null)
+        {
             layoutElement = gameObject.AddComponent<LayoutElement>();
+            Debug.LogWarning($"[ChoreButtonManager] {gameObject.name}: LayoutElement missing – added dynamically. Please add in prefab.");
+        }
         layoutElement.ignoreLayout = false;
     }
 
@@ -226,10 +235,6 @@ public class ChoreButtonManager : MonoBehaviour
             orderManager?.NotifyEditingStopped(this);
     }
 
-    /// <summary>
-    /// Closes edit mode without toggling it back open. Called by ChoreButtonOrderManager
-    /// when another button becomes the one being edited, to enforce single-editor exclusivity.
-    /// </summary>
     public void CloseEditingExternally()
     {
         if (!editingEnabled) return;
@@ -241,7 +246,7 @@ public class ChoreButtonManager : MonoBehaviour
     public void DeleteSelf()
     {
         if (orderManager != null)
-            orderManager.RemoveButton(this);   // <-- Add this
+            orderManager.RemoveButton(this);
 
         PrefsManager.DeleteUnitButtonData(buttonID);
         var ids = PrefsManager.LoadButtonIDs();
@@ -299,7 +304,7 @@ public class ChoreButtonManager : MonoBehaviour
         if (dragCanvas != null)
         {
             Canvas parentCanvas = GetComponentInParent<Canvas>();
-            dragCanvasOriginalCamera = dragCanvas.worldCamera; // store whatever was there before
+            dragCanvasOriginalCamera = dragCanvas.worldCamera;
             dragCanvas.overrideSorting = true;
             dragCanvas.sortingLayerName = "Canvas";
             dragCanvas.sortingOrder = 100;
@@ -308,20 +313,20 @@ public class ChoreButtonManager : MonoBehaviour
         }
 
         if (gameObject.GetComponent<UnityEngine.UI.GraphicRaycaster>() == null)
+        {
             gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
-
-        // Remove the SetAsLastSibling calls — no longer needed
-        // button.transform.SetAsLastSibling();       ← DELETE
-        // dropdownHeaderButton?.transform.SetAsLastSibling(); ← DELETE
-
-        if (orderManager == null)
-            orderManager = GetComponentInParent<ChoreButtonOrderManager>();
+            Debug.LogWarning($"[ChoreButtonManager] {gameObject.name}: GraphicRaycaster missing – added dynamically.");
+        }
 
         if (orderManager == null)
         {
-            Debug.LogError("Reorder failed: no ChoreButtonOrderManager found.");
-            CancelReorder();
-            return;
+            orderManager = GetComponentInParent<ChoreButtonOrderManager>();
+            if (orderManager == null)
+            {
+                Debug.LogError($"[ChoreButtonManager] {gameObject.name}: Reorder failed – no ChoreButtonOrderManager found.");
+                CancelReorder();
+                return;
+            }
         }
 
         AddDragOverlay();
@@ -336,16 +341,14 @@ public class ChoreButtonManager : MonoBehaviour
         float visualDelta = deltaFromBase * (1f - resistance);
         reorderVisualOffset = visualDelta;
 
-        // Move only the child button's RectTransform, not the whole prefab
         MoveButtonChild(reorderVisualOffset);
 
         if (IsReordering) return;
 
         if (Mathf.Abs(deltaFromBase) >= reorderThreshold)
         {
-            int direction = deltaFromBase > 0f ? -1 : 1;  // up = -1, down = +1
+            int direction = deltaFromBase > 0f ? -1 : 1;
 
-            // Start a single swap without cancelling the reorder state
             StartCoroutine(PerformReorder(direction));
         }
     }
@@ -387,7 +390,7 @@ public class ChoreButtonManager : MonoBehaviour
         }
 
         ResetReorderVisual();
-        OnReorderSwapComplete?.Invoke(screenPosBefore); // now a no-op (deltaY ≈ 0), safe to keep
+        OnReorderSwapComplete?.Invoke(screenPosBefore);
 
         yield return new WaitForSeconds(0.05f);
         IsReordering = false;
@@ -450,7 +453,7 @@ public class ChoreButtonManager : MonoBehaviour
         {
             dragCanvas.overrideSorting = false;
             dragCanvas.sortingOrder = 0;
-            dragCanvas.worldCamera = dragCanvasOriginalCamera; // restore instead of nulling
+            dragCanvas.worldCamera = dragCanvasOriginalCamera;
             dragCanvasOriginalCamera = null;
         }
     }
@@ -480,7 +483,7 @@ public class ChoreButtonManager : MonoBehaviour
         }
 
         ResetReorderVisual();
-        onComplete?.Invoke(moved); // AutoRepeatCoroutine's deltaY will now be ≈ 0, so no double-correction
+        onComplete?.Invoke(moved);
 
         yield return new WaitForSeconds(0.02f);
         IsReordering = false;
@@ -572,20 +575,37 @@ public class ChoreButtonManager : MonoBehaviour
         editSpriteImage = editButton.GetComponent<Image>();
         scrollRect = GetComponentInParent<ScrollRect>();
         if (orderManager == null)
+        {
             orderManager = GetComponentInParent<ChoreButtonOrderManager>();
+            if (orderManager == null)
+            {
+                Debug.LogWarning($"[ChoreButtonManager] {gameObject.name}: orderManager not found in parent – reorder may fail.");
+            }
+        }
         staticWaveComponent = inputLabel != null ? inputLabel.GetComponent<TMPStaticWave>() : null;
         if (staticWaveComponent != null)
             staticWaveComponent.SetTargetFrameRate(Mathf.RoundToInt(recruitAnimationFrameRate));
-        audioSource = GetComponent<AudioSource>() ?? gameObject.AddComponent<AudioSource>();
+
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+            Debug.LogWarning($"[ChoreButtonManager] {gameObject.name}: AudioSource missing – added dynamically.");
+        }
         audioSource.playOnAwake = false;
+
         if (recruitSpritesOverride != null && recruitSpritesOverride.Length > 0)
             recruitFrameSprites = recruitSpritesOverride;
+
         if (dropdownHeaderButton != null)
         {
             dropdownHeaderImage = dropdownHeaderButton.GetComponent<Image>();
             var rt = dropdownHeaderButton.GetComponent<RectTransform>();
             if (rt != null) headerDefaultAnchoredPosition = rt.anchoredPosition;
         }
+
+        // Initialize cooldown timer so first press always plays
+        nextAudioAllowedTime = 0f;
     }
 
     private void SetupEventListeners()
@@ -693,6 +713,8 @@ public class ChoreButtonManager : MonoBehaviour
                 StopCoroutine(headerVerticalMovementCoroutine);
             headerVerticalMovementCoroutine = StartCoroutine(AnimateHeaderVerticalMovement(animationDuration));
         }
+        if (editButton != null) editButton.interactable = false;
+
         if (recruitAnimCoroutine != null) StopCoroutine(recruitAnimCoroutine);
         recruitAnimCoroutine = StartCoroutine(RecruitAnimationCoroutine());
     }
@@ -706,6 +728,7 @@ public class ChoreButtonManager : MonoBehaviour
             yield return new WaitForSeconds(frameDuration);
         }
         if (buttonImage != null) buttonImage.sprite = editingEnabled ? editModeSprite : normalModeSprite;
+        if (editButton != null) editButton.interactable = true;
         recruitAnimCoroutine = null;
     }
 
@@ -850,6 +873,10 @@ public class ChoreButtonManager : MonoBehaviour
     #region Audio
     private void PlayButtonSound()
     {
+        // --- Audio cooldown: skip if not enough time has passed ---
+        if (Time.time < nextAudioAllowedTime)
+            return;
+
         if (audioSource == null || isPlayingUnitSound) return;
         AudioClip clip = unitType switch
         {
@@ -860,6 +887,10 @@ public class ChoreButtonManager : MonoBehaviour
             _ => null
         };
         if (clip == null) return;
+
+        // Set next allowed time with a random gap in the configured range
+        nextAudioAllowedTime = Time.time + UnityEngine.Random.Range(minAudioGap, maxAudioGap);
+
         isPlayingUnitSound = true;
         audioSource.PlayOneShot(clip);
         StartCoroutine(WaitForSoundToFinish(clip));
@@ -958,7 +989,6 @@ public class ChoreButtonManager : MonoBehaviour
 
     private void StartSmoothScrollCorrection(Vector3 screenPosBefore)
     {
-        // Cancel any in-progress correction and snap it clean before starting fresh
         if (scrollCorrectionCoroutine != null)
         {
             StopCoroutine(scrollCorrectionCoroutine);
@@ -995,8 +1025,6 @@ public class ChoreButtonManager : MonoBehaviour
         float startNorm = scrollRect.verticalNormalizedPosition;
         float targetNorm = Mathf.Clamp01(startNorm + screenDeltaY / scrollableScreenH);
 
-        // Full canvas-space offset applied immediately to keep the button visually stationary.
-        // This shrinks to zero as the scroll lerps to compensate — they always cancel out.
         float canvasOffsetStart = -(screenDeltaY / scaleFactor);
 
         float elapsed = 0f;
@@ -1007,7 +1035,6 @@ public class ChoreButtonManager : MonoBehaviour
 
             scrollRect.verticalNormalizedPosition = Mathf.Lerp(startNorm, targetNorm, t);
 
-            // As scroll correction grows (t → 1), counter-offset shrinks to zero
             scrollCorrectionVisualOffsetY = canvasOffsetStart * (1f - t);
             MoveButtonChild(reorderVisualOffset);
 
@@ -1098,7 +1125,7 @@ public class ChoreButtonManager : MonoBehaviour
     private IEnumerator NotifyParallaxAfterDestroy()
     {
         yield return new WaitForEndOfFrame();
-        FindFirstObjectByType<ParallaxBackgroundManager>()?.RecalculateParallaxPositions();
+        FindAnyObjectByType<ParallaxBackgroundManager>()?.RecalculateParallaxPositions();
     }
 
     private IEnumerator ScrollToCenter()

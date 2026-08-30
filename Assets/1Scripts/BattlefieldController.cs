@@ -56,14 +56,12 @@ public class BattlefieldController : MonoBehaviour
     private Dictionary<SpawnEntry, int> lastCounts = new Dictionary<SpawnEntry, int>();
 
     private bool isBattleApproaching = false;
-    private bool isPostBattle = false;
     private string currentDate = "";
 
     private int frameCounter = 0;
 
     private void Start()
     {
-        // --- FIX: Added return if no spawn entries ---
         if (spawnEntries.Count == 0)
         {
             Debug.LogWarning("BattlefieldController: No spawn entries defined. Disabling.");
@@ -79,21 +77,19 @@ public class BattlefieldController : MonoBehaviour
 
         currentDate = System.DateTime.Now.ToString("yyyy-MM-dd");
 
-        // --- FIX: Wait for units to finish spawning before first placement ---
         StartCoroutine(InitialUpdateAfterUnits());
 
         StartCoroutine(UpdateSpawnsRoutine());
         StartCoroutine(DailyResetCheck());
     }
 
-    // --- NEW: Wait for initial unit spawn to complete ---
     private IEnumerator InitialUpdateAfterUnits()
     {
         while (GameManager.Instance == null || GameManager.Instance.IsSpawningUnits)
         {
             yield return null;
         }
-        yield return null; // one extra frame for AllUnits to sync
+        yield return null;
         UpdateSpawns();
         Debug.Log("[BattlefieldController] Initial sprites placed simultaneously with units.");
     }
@@ -486,7 +482,6 @@ public class BattlefieldController : MonoBehaviour
 
     public void OnPostBattleAnimalsSpawned()
     {
-        isPostBattle = true;
         StartCoroutine(PostBattleCleanupAfterDelay(10f));
     }
 
@@ -495,7 +490,6 @@ public class BattlefieldController : MonoBehaviour
         yield return new WaitForSeconds(delay);
         RemoveAllSpawnsWithFade();
         PrefsManager.ClearAllBattlefieldSlotData();
-        isPostBattle = false;
     }
 
     public void OnEnemyReachedCastle() { isBattleApproaching = true; UpdateSpawns(); }
@@ -504,7 +498,6 @@ public class BattlefieldController : MonoBehaviour
     {
         currentDate = System.DateTime.Now.ToString("yyyy-MM-dd");
         isBattleApproaching = false;
-        isPostBattle = false;
         ClearAllSpawns();
         PrefsManager.ClearAllBattlefieldSlotData();
     }

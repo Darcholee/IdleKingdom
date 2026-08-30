@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: a7530cc913ea93f4fafbbe6880714496
+guid: 83be9a65559ae25418b522ba76f4ab6c
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -273,132 +273,6 @@ ScriptedImporter:
     tessellationDetail: 0
     uvTransform: {x: 40, y: 32}
   spriteSheetImportData:
-  - name: Spike2
-    originalName: 
-    pivot: {x: 1, y: 0}
-    alignment: 8
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 32
-      y: 60
-      width: 14
-      height: 19
-    spriteID: bd1a02acd10f0a34eb76ccf3d0e75a11
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 0, y: 0}
-  - name: Spike3
-    originalName: 
-    pivot: {x: 1, y: 0}
-    alignment: 8
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 106
-      y: 4
-      width: 18
-      height: 22
-    spriteID: 283297a47b6a28d4e897c1e859b20112
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 0, y: 0}
-  - name: Spike1
-    originalName: 
-    pivot: {x: 1, y: 0}
-    alignment: 8
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 54
-      y: 60
-      width: 10
-      height: 22
-    spriteID: 4101fd8fd52602747998f6c77e737167
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 0, y: 0}
-  - name: Mud3
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 106
-      y: 34
-      width: 12
-      height: 13
-    spriteID: dc1004b34a3e11640b6d895e3c9f82c2
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 0, y: 0}
-  - name: Mud2
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 72
-      y: 60
-      width: 11
-      height: 11
-    spriteID: c8ac57776c17b464ab07bac06d5e2bc8
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 0, y: 0}
-  - name: Mud1
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 76
-      y: 44
-      width: 17
-      height: 8
-    spriteID: 39604987fd8c5ff4fa1b1988f00d71ee
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 0, y: 0}
   - name: Tent1
     originalName: 
     pivot: {x: 0.5, y: 0}
@@ -501,92 +375,38 @@ ScriptedImporter:
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
-        x: 10
+        x: 0
         y: 0
-        width: 18
-        height: 22
+        width: 28
+        height: 48
       spriteId: e0b9cb5925ed39049ad8d95706b00c61
     - name: Frame_1
       frameIndex: 1
       additiveSortOrder: 0
       cellRect:
-        x: 15
+        x: 0
         y: 0
-        width: 10
-        height: 22
+        width: 28
+        height: 48
       spriteId: 8032ca20859d8c544b6bb6e828a10985
     - name: Frame_2
       frameIndex: 2
-      additiveSortOrder: 0
-      cellRect:
-        x: 12
-        y: 0
-        width: 14
-        height: 19
-      spriteId: 64a30a42af0c82b48b1447e58ea94b15
-    - name: Frame_3
-      frameIndex: 3
-      additiveSortOrder: 0
-      cellRect:
-        x: 0
-        y: 0
-        width: 28
-        height: 48
-      spriteId: a7c705ad98c61f94e850ef817419373b
-    - name: Frame_4
-      frameIndex: 4
-      additiveSortOrder: 0
-      cellRect:
-        x: 0
-        y: 0
-        width: 28
-        height: 48
-      spriteId: 4f8447291c6375d4cadf1c88461aa2ad
-    - name: Frame_5
-      frameIndex: 5
       additiveSortOrder: 0
       cellRect:
         x: 4
         y: 0
         width: 22
         height: 32
-      spriteId: f46b50c97c8dfe14e8b99f5bf9dea3ff
-    - name: Frame_6
-      frameIndex: 6
-      additiveSortOrder: 0
-      cellRect:
-        x: 9
-        y: 8
-        width: 11
-        height: 11
-      spriteId: ae6b945fd049bae4e9f09f5062c7450d
-    - name: Frame_7
-      frameIndex: 7
-      additiveSortOrder: 0
-      cellRect:
-        x: 6
-        y: 5
-        width: 17
-        height: 8
-      spriteId: 988a3f7da442c0c46906ed09a195c2d9
-    - name: Frame_8
-      frameIndex: 8
-      additiveSortOrder: 0
-      cellRect:
-        x: 9
-        y: 5
-        width: 12
-        height: 13
-      spriteId: 2284dd88b5e09464bbfc98771c6d2a55
-    - name: Frame_9
-      frameIndex: 9
+      spriteId: 64a30a42af0c82b48b1447e58ea94b15
+    - name: Frame_3
+      frameIndex: 3
       additiveSortOrder: 0
       cellRect:
         x: 5
         y: 0
         width: 20
         height: 28
-      spriteId: bdd21a8abeb2cf0409b1ab392c8681d3
+      spriteId: a7c705ad98c61f94e850ef817419373b
     linkedCells: []
     tileCells: []
     tileSetIndex: 0

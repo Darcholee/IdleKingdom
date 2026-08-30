@@ -165,6 +165,7 @@ public static class PrefsManager
     // --- Battlefield sprite slot persistence ---
     private const string BattlefieldSlotDataKeysListKey = "BattlefieldSlotDataKeys";
     private const string BattlefieldSlotDataKeyPrefix = "BattlefieldSlotData_";
+    private const string ConsecutiveMissedBattlesKey = "ConsecutiveMissedBattles";
 
     #region First Launch Management
     public static bool IsFirstLaunch()
@@ -680,6 +681,17 @@ public static class PrefsManager
         PlayerPrefs.SetString(EnemyDefeatedDateKey, dateString);
         UpdateLastSaveDate();
         PlayerPrefs.Save();
+    }
+
+    public static void SaveConsecutiveMissedBattles(int count)
+    {
+        PlayerPrefs.SetInt(ConsecutiveMissedBattlesKey, Mathf.Max(0, count));
+        PlayerPrefs.Save();
+    }
+
+    public static int LoadConsecutiveMissedBattles()
+    {
+        return PlayerPrefs.GetInt(ConsecutiveMissedBattlesKey, 0);
     }
 
     public static string LoadEnemyDefeatedDate() => PlayerPrefs.GetString(EnemyDefeatedDateKey, "");

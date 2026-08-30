@@ -43,10 +43,12 @@ public class EnemyManager : MonoBehaviour
 
     [Header("Attack Vibration Settings")]
     [Range(1, 500)]
+    // Suppress unused field warnings – these are used only on Android builds
+#pragma warning disable 0414
     [SerializeField] private int vibrationDurationMs = 50;
-
     [Range(1, 255)]
     [SerializeField] private int vibrationAmplitude = 128;
+#pragma warning restore 0414
     #endregion
 
     #region Properties (For GameManager access)
@@ -137,7 +139,6 @@ public class EnemyManager : MonoBehaviour
     {
         if (!battleStarted || !enableMeleeAttack) return;
 
-        // Prioritize the current target
         if (currentTarget != null && currentTarget.gameObject.activeInHierarchy)
         {
             UnitManager unit = currentTarget.GetComponent<UnitManager>();
@@ -149,7 +150,6 @@ public class EnemyManager : MonoBehaviour
             }
         }
 
-        // Fallback: damage any unit in melee range
         Vector2 rangeCenter = GetRangeCenter();
         Collider2D[] hits = Physics2D.OverlapCircleAll(rangeCenter, meleeAttackRange, LayerMask.GetMask("Unit"));
         foreach (Collider2D hit in hits)
@@ -160,7 +160,7 @@ public class EnemyManager : MonoBehaviour
             {
                 TriggerVibration();
                 unit.TakeDamage(meleeAttackDamage);
-                break; // damage only one unit per attack
+                break;
             }
         }
     }
@@ -229,9 +229,8 @@ public class EnemyManager : MonoBehaviour
         MaxAttackCooldown = maxAttackCooldown;
 
 #if UNITY_EDITOR
-LogScalingInfo(multiplier, maxScaling, minScaling);
+        LogScalingInfo(multiplier, maxScaling, minScaling);
 #endif
-
     }
 
     public void LogScalingInfo(float multiplier, float maxScaling, float minScaling)
@@ -240,7 +239,6 @@ LogScalingInfo(multiplier, maxScaling, minScaling);
         Debug.Log($"[Enemy Scaling] Multiplier: {multiplier:F2}, Clamped: {Mathf.Clamp(multiplier, minScaling, maxScaling):F2}");
         Debug.Log($"[Enemy Scaling] Final values - Health: {MaxHealth}, Melee: {MeleeAttackDamage}, Ranged: {ProjectileDamage}");
     }
-
     #endregion
 
     #region Initialization
@@ -396,6 +394,9 @@ LogScalingInfo(multiplier, maxScaling, minScaling);
                 elapsed += Time.deltaTime;
                 yield return null;
             }
+
+            // Let the idle animation finish playing in full before starting the next attack
+            yield return StartCoroutine(WaitForSpecificAnimationCompletion(currentIdleAnimation));
         }
     }
 
@@ -492,9 +493,6 @@ LogScalingInfo(multiplier, maxScaling, minScaling);
         }
     }
 
-
-
-
     private void ExecuteMeleeAttack(UnitManager targetUnit)
     {
         isMoving = false;
@@ -528,26 +526,6 @@ LogScalingInfo(multiplier, maxScaling, minScaling);
         AddPendingDamage(targetUnit, projectileDamage);
     }
 
-
-
-
-    private IEnumerator WaitForAnimationCompletion()
-    {
-        if (animator == null)
-        {
-            waitForAnimationCompletion = false;
-            yield break;
-        }
-
-        yield return null;
-
-        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-
-        yield return new WaitForSeconds(stateInfo.length);
-
-        waitForAnimationCompletion = false;
-    }
-
     private IEnumerator WaitForSpecificAnimationCompletion(string animationName)
     {
         if (animator == null)
@@ -571,9 +549,6 @@ LogScalingInfo(multiplier, maxScaling, minScaling);
 
         waitForAnimationCompletion = false;
     }
-
-
-
 
     private void MoveForward()
     {
