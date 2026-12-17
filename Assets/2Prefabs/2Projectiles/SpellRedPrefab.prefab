@@ -116,7 +116,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 847628457
   m_SortingLayer: 2
-  m_SortingOrder: 1
+  m_SortingOrder: 1000
   m_MaskInteraction: 0
   m_Sprite: {fileID: 12790185910381844, guid: 49ad21aec84f79840a1dddadc6c20c94, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -366,9 +366,10 @@ MonoBehaviour:
   useTargetPrediction: 1
   randomizeHitPoint: 1
   hitPointVariance: 0.25
+  alwaysUsePointHit: 1
   defaultAnimationName: Default
   hitAnimationName: Hit
-  freezeDuration: 0
+  freezeDuration: 1
   launchClip: {fileID: 8300000, guid: 4425128a2320b5b4ca1caf731fdd783f, type: 3}
-  hitClip: {fileID: 8300000, guid: d907581d8bd8cfc43a04d231442e53ac, type: 3}
+  hitClip: {fileID: 8300000, guid: 4425128a2320b5b4ca1caf731fdd783f, type: 3}
   projectileCritVFXSpawnPoint: {fileID: 4371094412056194763}

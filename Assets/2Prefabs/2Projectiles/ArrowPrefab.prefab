@@ -116,7 +116,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 847628457
   m_SortingLayer: 2
-  m_SortingOrder: 1
+  m_SortingOrder: 1000
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7219238782961723983, guid: f710699102ba67f4a8d7c5700caaeb90, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -375,6 +375,7 @@ MonoBehaviour:
   useTargetPrediction: 1
   randomizeHitPoint: 1
   hitPointVariance: 0.403
+  alwaysUsePointHit: 1
   defaultAnimationName: Default
   hitAnimationName: Hit
   freezeDuration: 0

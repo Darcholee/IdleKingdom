@@ -210,26 +210,36 @@ public class ProjectileManager : MonoBehaviour
 
     private void SetupPredictedTarget()
     {
-        Vector3 predictedCenter = target.position;
+        // Always predict where the target will be first, regardless of randomization.
+        Vector3 predictedCenter = PredictTargetCenter(target.position);
 
         if (randomizeHitPoint)
         {
-            predictedCenter = GetRandomizedHitPoint();
+            // Randomize around the target's current collider, then shift that random
+            // point by the same lead offset so it lands where the target will be.
+            Vector3 leadOffset = predictedCenter - target.position;
+            targetPoint = GetRandomizedHitPoint() + leadOffset;
         }
         else
         {
-            Rigidbody2D targetRb = target.GetComponent<Rigidbody2D>();
-            Vector2 targetVelocity = (targetRb != null) ? targetRb.linearVelocity : Vector2.zero;
+            targetPoint = predictedCenter;
+        }
+    }
 
-            for (int i = 0; i < predictionIterations; i++)
-            {
-                float dist = Vector3.Distance(startPos, predictedCenter);
-                float time = dist / baseSpeed;
-                predictedCenter = target.position + (Vector3)targetVelocity * time;
-            }
+    private Vector3 PredictTargetCenter(Vector3 currentCenter)
+    {
+        Rigidbody2D targetRb = target.GetComponent<Rigidbody2D>();
+        Vector2 targetVelocity = (targetRb != null) ? targetRb.linearVelocity : Vector2.zero;
+
+        Vector3 predictedCenter = currentCenter;
+        for (int i = 0; i < predictionIterations; i++)
+        {
+            float dist = Vector3.Distance(startPos, predictedCenter);
+            float time = dist / baseSpeed;
+            predictedCenter = currentCenter + (Vector3)targetVelocity * time;
         }
 
-        targetPoint = predictedCenter;
+        return predictedCenter;
     }
     #endregion
 
@@ -464,12 +474,8 @@ public class ProjectileManager : MonoBehaviour
 
     private float GetAnimationClipLength(string clipName)
     {
-        AnimatorClipInfo[] clipInfo = animator.GetCurrentAnimatorClipInfo(0);
-        if (clipInfo.Length > 0)
-        {
-            return clipInfo[0].clip.length;
-        }
-
+        // Look up by name first: right after Play(), the Animator hasn't evaluated
+        // yet, so GetCurrentAnimatorClipInfo would still report the previous clip.
         RuntimeAnimatorController ac = animator.runtimeAnimatorController;
         if (ac != null)
         {
@@ -480,6 +486,12 @@ public class ProjectileManager : MonoBehaviour
                     return clip.length;
                 }
             }
+        }
+
+        AnimatorClipInfo[] clipInfo = animator.GetCurrentAnimatorClipInfo(0);
+        if (clipInfo.Length > 0)
+        {
+            return clipInfo[0].clip.length;
         }
 
         return 1f;

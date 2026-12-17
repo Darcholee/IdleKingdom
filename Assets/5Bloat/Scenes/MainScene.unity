@@ -63471,7 +63471,14 @@ MonoBehaviour:
     morningLocation: 3
     afternoonLocation: 2
     eveningLocation: 0
-    victoryLocation: 3
+    victoryLocation: 2
+    defeatLocation: 2
+  - npcPrefab: {fileID: 8794476400533838663, guid: 4160d91850cd9e9498ddf227218685c3, type: 3}
+    nightLocation: 1
+    morningLocation: 3
+    afternoonLocation: 2
+    eveningLocation: 0
+    victoryLocation: 1
     defeatLocation: 2
   animals:
   - animalPrefab: {fileID: 8794476400533838663, guid: c3d9c2a66ad3bf6469a0e430cdf1db0c, type: 3}

@@ -39,7 +39,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2929289294888262396
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -84,7 +84,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 847628457
   m_SortingLayer: 2
-  m_SortingOrder: 1
+  m_SortingOrder: 1000
   m_MaskInteraction: 0
   m_Sprite: {fileID: 4760668936746533313, guid: 6f346168269977c42a719610818fb446, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -96,6 +96,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!50 &1310064330065190034
 Rigidbody2D:
   serializedVersion: 5
@@ -333,8 +334,10 @@ MonoBehaviour:
   useTargetPrediction: 1
   randomizeHitPoint: 1
   hitPointVariance: 1
+  alwaysUsePointHit: 1
   defaultAnimationName: Default
   hitAnimationName: Hit
   freezeDuration: 0
   launchClip: {fileID: 8300000, guid: 4425128a2320b5b4ca1caf731fdd783f, type: 3}
   hitClip: {fileID: 8300000, guid: 4425128a2320b5b4ca1caf731fdd783f, type: 3}
+  projectileCritVFXSpawnPoint: {fileID: 0}
